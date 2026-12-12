@@ -1,7 +1,18 @@
 import { NextRequest } from 'next/server';
 export const dynamic = 'force-dynamic';
-const allowed = new Set(['health', 'state', 'sample', 'preview', 'apply', 'undo', 'edit', 'dismiss', 'duplicates']);
+const allowed = new Set(['health', 'state', 'sample', 'preview', 'apply', 'undo', 'edit', 'dismiss', 'duplicates', 'ai-suggest']);
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  // Browser mutations must be same-origin JSON. Non-browser local clients can omit Origin.
+  if (request.method === 'POST') {
+    const type = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+    if (type !== 'application/json') return Response.json({error:'JSON required'}, {status:415});
+    const origin = request.headers.get('origin');
+    const host = request.headers.get('host');
+    if (origin) {
+      try { if (!host || new URL(origin).host !== host) return Response.json({error:'Origin not allowed'}, {status:403}); }
+      catch { return Response.json({error:'Origin not allowed'}, {status:403}); }
+    }
+  }
   const parts = (await params).path;
   if (parts.length !== 1 || !allowed.has(parts[0])) return Response.json({error:'Not found'}, {status:404});
   const base = process.env.DROPSORT_ENGINE_URL || 'http://127.0.0.1:4312';

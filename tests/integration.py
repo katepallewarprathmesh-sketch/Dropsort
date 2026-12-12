@@ -1,5 +1,7 @@
 """Exercise the real engine against disposable files: python tests/integration.py <binary>."""
 import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 import os
 from pathlib import Path
 import socket
@@ -17,7 +19,17 @@ with tempfile.TemporaryDirectory(prefix='dropsort-test-') as temp:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     base = f'http://127.0.0.1:{port}/api/'
-    proc = subprocess.Popen([binary], env={**os.environ, 'DROPSORT_ROOT':temp, 'DROPSORT_ENGINE_ADDR':f'127.0.0.1:{port}'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    class MockOllama(BaseHTTPRequestHandler):
+        def log_message(self, *args): pass
+        def do_POST(self):
+            assert self.path == '/api/generate'
+            payload=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            stem='../escape' if payload['model']=='unsafe' else 'Thoughtful document'
+            response=json.dumps({'response':json.dumps({'stem':stem,'category':'Documents','reason':'A text document'})}).encode()
+            self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(response)));self.end_headers();self.wfile.write(response)
+    model=ThreadingHTTPServer(('127.0.0.1',0),MockOllama)
+    model_thread=Thread(target=model.serve_forever,daemon=True);model_thread.start()
+    proc = subprocess.Popen([binary], env={**os.environ, 'DROPSORT_ROOT':temp, 'DROPSORT_ENGINE_ADDR':f'127.0.0.1:{port}', 'DROPSORT_OLLAMA_PORT':str(model.server_port)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     def call(path, body=None, expected=200):
         data = None if body is None else json.dumps(body).encode()
         req = Request(base+path, data=data, headers={'Content-Type':'application/json'})
@@ -48,6 +60,12 @@ with tempfile.TemporaryDirectory(prefix='dropsort-test-') as temp:
         assert call('preview', {'folder':'Downloads'})['count']==3
         proposals=call('state')['proposals']
         p=next(p for p in proposals if p['src'].endswith('alpha.txt'))
+        suggestion=call('ai-suggest', {'id':p['id'],'model':'test-model'})
+        assert suggestion['name']=='Thoughtful document.txt' and suggestion['category']=='Documents'
+        assert (folder/'alpha.txt').read_text()=='matching example\n'
+        assert next(q for q in call('state')['proposals'] if q['id']==p['id'])['name']==p['name']
+        call('ai-suggest', {'id':p['id'],'model':'unsafe'}, 400)
+        call('ai-suggest', {'id':p['id'],'model':'https://evil'}, 400)
         for name, category in [('../bad.txt','Finance'),('changed.pdf','Finance'),('ok.txt','../bad')]:
             call('edit', {'id':p['id'],'name':name,'category':category}, 400)
         assert call('edit', {'id':p['id'],'name':'Custom name.txt','category':'Travel'})['count']==1
@@ -66,8 +84,9 @@ with tempfile.TemporaryDirectory(prefix='dropsort-test-') as temp:
         new=[p for p in call('state')['proposals'] if p['src'].endswith('beta.txt')]
         assert len(new)==1 and new[0]['id']!=q['id']
         assert call('dismiss', {'ids':[new[0]['id']]})['count']==1
-        print('PASS: duplicate scan, validation, edit, apply, undo, stale refresh and dismiss')
+        print('PASS: mocked local AI, validation, no AI side effects, duplicate scan, edit, apply, undo, stale refresh and dismiss')
     finally:
         proc.terminate()
         try: proc.wait(timeout=5)
         except subprocess.TimeoutExpired: proc.kill(); proc.wait()
+        model.shutdown(); model.server_close()
