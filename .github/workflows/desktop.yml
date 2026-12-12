@@ -1,8 +1,9 @@
-name: Desktop installer build checks
+name: Desktop installer builds
 on:
   workflow_dispatch:
   push:
     branches: [desktop-installers]
+    tags: ["v*"]
 permissions:
   contents: read
 jobs:
@@ -85,7 +86,7 @@ jobs:
           if ($app.HasExited) { throw "App exited during startup with code $($app.ExitCode)" }
           Stop-Process -Id $app.Id -Force
       - name: Save build output for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: dropsort-${{ matrix.label }}
           path: |
@@ -94,3 +95,40 @@ jobs:
             desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.deb
             desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.AppImage
           if-no-files-found: error
+
+  publish:
+    name: Publish tested installers
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download installers from this run
+        uses: actions/download-artifact@v6
+        with:
+          pattern: dropsort-*
+          path: artifacts
+      - name: Test release staging
+        run: python3 -m unittest discover -s tests -p test_release_staging.py -v
+      - name: Validate and stage release assets
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 scripts/stage-release.py artifacts release-assets "$RELEASE_TAG"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          notes='DropSort desktop preview: choose a folder, review suggestions, organize selected files, and undo batches. This preview is unsigned and macOS is not notarized; operating systems may display security prompts. Some planned capabilities are not yet available.'
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "DropSort $RELEASE_TAG" --notes "$notes"
+          else
+            draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)
+            [ "$draft" = true ] || { echo 'Refusing to overwrite an existing published release'; exit 1; }
+          fi
+          gh release upload "$RELEASE_TAG" release-assets/* --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest
