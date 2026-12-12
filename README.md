@@ -22,6 +22,10 @@ Open `http://127.0.0.1:3000`, choose **Add examples**, then **Preview folder**. 
 
 **Keep both processes bound to localhost on real devices.** They do not implement authentication. Do not expose them to an untrusted network. The live preview uses a separate sandbox workspace.
 
+## Hosted website
+
+The Next.js website can be deployed to Vercel with the project root set to `web`. It displays an illustrated product preview and links to local setup. The website does not access visitors' computers or run the Rust engine in Vercel; the local organizer requires the two processes described above. The hosted API deliberately returns 503 instead of attempting a connection to a local engine on the Vercel server.
+
 ## Optional local AI for plain-text files
 
 1. Install [Ollama](https://ollama.com/) on the same computer as the Rust engine, then download a compatible local model, for example `ollama pull qwen2.5:3b`. Model downloads use the internet, require disk space and are subject to the model's own terms. Ollama and the model are not bundled with DropSort.
