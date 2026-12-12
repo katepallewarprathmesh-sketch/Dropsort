@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 export const dynamic = 'force-dynamic';
-const allowed = new Set(['health', 'state', 'sample', 'preview', 'apply', 'undo']);
+const allowed = new Set(['health', 'state', 'sample', 'preview', 'apply', 'undo', 'edit', 'dismiss', 'duplicates']);
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const parts = (await params).path;
   if (parts.length !== 1 || !allowed.has(parts[0])) return Response.json({error:'Not found'}, {status:404});
