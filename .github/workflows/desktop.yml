@@ -40,7 +40,7 @@ jobs:
           targets: ${{ matrix.target }}
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libfuse2
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libfuse2 xvfb xauth
       - name: Test the file engine
         run: cargo test --workspace --locked
       - name: Install desktop frontend dependencies
@@ -49,6 +49,31 @@ jobs:
       - name: Build native installer
         run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} -- --locked
         working-directory: desktop
+      - name: Smoke-test app launch (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -eu
+          xvfb-run -a sh -c '"$1" >app.log 2>&1 & pid=$!; sleep 15; kill -0 "$pid" || { cat app.log; exit 1; }; kill "$pid"; wait "$pid" || true' _ "desktop/src-tauri/target/${{ matrix.target }}/release/dropsort-desktop"
+      - name: Smoke-test app launch (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -eu
+          executable="desktop/src-tauri/target/${{ matrix.target }}/release/bundle/macos/DropSort.app/Contents/MacOS/dropsort-desktop"
+          "$executable" >app.log 2>&1 & pid=$!
+          sleep 15
+          kill -0 "$pid" || { cat app.log; exit 1; }
+          kill "$pid"; wait "$pid" || true
+      - name: Smoke-test app launch (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath "desktop/src-tauri/target/${{ matrix.target }}/release/dropsort-desktop.exe" -PassThru
+          Start-Sleep -Seconds 15
+          $app.Refresh()
+          if ($app.HasExited) { throw "App exited during startup with code $($app.ExitCode)" }
+          Stop-Process -Id $app.Id -Force
       - name: Save build output for review
         uses: actions/upload-artifact@v4
         with:
