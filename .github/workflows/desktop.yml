@@ -21,16 +21,16 @@ jobs:
             label: windows-x64
           - os: macos-latest
             target: aarch64-apple-darwin
-            bundle: dmg
+            bundle: app,dmg
             label: macos-apple-silicon
           - os: macos-latest
             target: x86_64-apple-darwin
-            bundle: dmg
+            bundle: app,dmg
             label: macos-intel
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -60,10 +60,20 @@ jobs:
         shell: bash
         run: |
           set -eu
-          executable="desktop/src-tauri/target/${{ matrix.target }}/release/bundle/macos/DropSort.app/Contents/MacOS/dropsort-desktop"
+          # Requesting both app and dmg keeps the .app bundle that Tauri otherwise cleans up.
+          app="desktop/src-tauri/target/${{ matrix.target }}/release/bundle/macos/DropSort.app"
+          test -f "$app/Contents/Info.plist" || { echo "::error::Built macOS app bundle is missing"; exit 1; }
+          binary=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
+          executable="$app/Contents/MacOS/$binary"
+          test -x "$executable" || { echo "::error::macOS bundle executable is missing"; exit 1; }
           "$executable" >app.log 2>&1 & pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
           sleep 15
-          kill -0 "$pid" || { cat app.log; exit 1; }
+          if ! kill -0 "$pid" 2>/dev/null; then
+            cat app.log
+            echo "::error::macOS application exited during startup; see app.log above"
+            exit 1
+          fi
           kill "$pid"; wait "$pid" || true
       - name: Smoke-test app launch (Windows)
         if: runner.os == 'Windows'
