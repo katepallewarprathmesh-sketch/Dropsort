@@ -79,3 +79,16 @@ button:focus-visible,select:focus-visible{outline:3px solid #7454b9;outline-offs
   .facts div{min-width:0;overflow-wrap:anywhere}
 }
 .mobile-tabs button{min-width:0;overflow-wrap:anywhere}
+/* Desktop release availability */
+.download-section{padding-top:55px;padding-bottom:100px;scroll-margin-top:24px}
+.download-header{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:32px}
+.download-header h2{font-size:clamp(2.375rem,5vw,3.625rem);margin:14px 0 0}
+.download-header>p{max-width:23rem;color:#655d6c;font-size:1rem;line-height:1.8;margin:0 0 4px}
+.download-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.download-card{display:flex;flex-direction:column;min-width:0;border:1px solid #e8e1e8;border-radius:14px;padding:26px;background:#fff;box-shadow:0 10px 30px #69527008}
+.download-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#f0ebfa;color:#765bc9;margin-bottom:20px}
+.download-card h3{font-size:1.25rem;margin:0 0 4px}.download-card>p{color:#655d6c;margin:0 0 24px;font-size:1rem}
+.download-options{display:grid;gap:8px;margin-top:auto}.download-link{justify-content:flex-start;text-align:left;min-width:0;padding:10px 12px}.download-link span{min-width:0;overflow-wrap:anywhere}.download-link small{display:block;font-size:.8125rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.download-pending{display:inline-flex;align-items:center;min-height:44px;color:#655d6c;font-weight:600;font-size:.9375rem}
+.release-note{color:#655d6c;font-size:.875rem;margin:16px 0 0}
+@media(max-width:850px){.download-section{padding-top:35px;padding-bottom:70px}.download-header{display:block}.download-header>p{margin:18px 0 0}.download-grid{grid-template-columns:1fr}.download-card{padding:22px}}

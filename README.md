@@ -85,7 +85,7 @@ A Supabase project was used for an earlier DropSort waitlist. **This repository'
 
 ## Installation
 
-There are no one-click installers yet. To run the prototype from source on Windows, macOS or Linux, install **Node.js 20+**, npm and a stable [Rust toolchain](https://rustup.rs/), then clone the repository:
+There are no one-click installers yet. When desktop installers are published as GitHub release assets, the website’s download cards will link directly to the available files. To run the prototype from source on Windows, macOS or Linux, install **Node.js 20+**, npm and a stable [Rust toolchain](https://rustup.rs/), then clone the repository:
 
 ```sh
 git clone https://github.com/katepallewarprathmesh-sketch/Dropsort.git
@@ -121,7 +121,7 @@ cargo test --workspace --locked
 cargo build --workspace --locked
 python3 tests/integration.py target/debug/dropsort-engine
 python3 tests/document_extraction.py target/debug/dropsort-engine
-cd web && npm run build
+cd web && npm run test:downloads && npm run build
 ```
 
 On Windows, use `python` and append `.exe` to the engine binary path. The integration test uses a mock model service; it does not measure model quality. The extraction test uses synthetic fixtures and skips if Poppler or Tesseract is unavailable. GitHub Actions defines Rust engine builds for Windows, macOS and Linux; release artifacts are not full desktop installers.
