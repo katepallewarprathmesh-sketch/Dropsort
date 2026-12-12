@@ -12,14 +12,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install document extraction tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
       - run: cargo test --workspace --locked
       - run: cargo build --release --locked
       - name: Integration test (Unix)
         if: runner.os != 'Windows'
         run: python3 tests/integration.py target/release/dropsort-engine
+      - name: Document extraction test (Unix; skips without external tools)
+        if: runner.os != 'Windows'
+        run: python3 tests/document_extraction.py target/release/dropsort-engine
       - name: Integration test (Windows)
         if: runner.os == 'Windows'
         run: python tests/integration.py target/release/dropsort-engine.exe
+      - name: Document extraction test (Windows; skips without external tools)
+        if: runner.os == 'Windows'
+        run: python tests/document_extraction.py target/release/dropsort-engine.exe
       - uses: actions/upload-artifact@v4
         with:
           name: dropsort-engine-${{ matrix.os }}

@@ -19,7 +19,7 @@ The broader plan—multimodal search, source-cited answers, audio, optional sync
 
 ## AI boundaries
 
-- The current prototype supports optional user-triggered Ollama suggestions for bounded plain-text files. A separately installed model service receives the text. It returns an untrusted draft, not an operation or verified evidence. User review and deterministic validation remain mandatory.
+- The current prototype supports optional user-triggered Ollama suggestions for bounded extracted text, including supported PDFs and images, plus on-demand semantic retrieval over up to 12 pending proposals. A separately installed model service receives the text. It returns an untrusted draft, not an operation or verified evidence. User review and deterministic validation remain mandatory.
 - Use a provider interface as more integrations are introduced; distinguish model access from permissions and filesystem operations. Document network, model licensing, download size, hardware and cost per supported provider.
 - A localhost service is not proof of local inference: the user controls the service and model. Cloud-backed models or proxies must be disclosed and explicitly opted into, and original content must not be uploaded by default.
 - Do not train on customer documents without explicit permission. Treat files as untrusted prompt-injection input. Enforce bounded extraction, structured outputs and independent path/name validation. Never let models select tools, run commands or write filesystem paths directly.
@@ -43,4 +43,4 @@ Prioritize what users repeatedly pay for: dependable invoice/receipt filing, rec
 
 ## Current gaps
 
-The current implementation is a scoped prototype with manually reviewed category and text-file suggestions, optional Ollama-based text suggestions, read-only exact duplicate grouping, and a SQLite move journal. It has no production-ready desktop package, OCR, PDF text extraction, semantic index, cited Q&A, automatic watching, subscription system or validated model quality benchmark. The frontend and local API are not a hardened desktop security boundary; keep them bound to localhost and use disposable data until hardening is complete.
+The current implementation is a scoped prototype with manually reviewed category and text-file suggestions, optional Ollama-based text suggestions, read-only exact duplicate grouping, and a SQLite move journal. It now offers bounded PDF text extraction, English OCR through externally installed utilities, and ephemeral embedding-based retrieval over pending proposals. It has no production-ready desktop package, persistent semantic index, cited generative Q&A, automatic watching, subscription system or validated model-quality benchmark. The frontend and local API are not a hardened desktop security boundary; keep them bound to localhost and use disposable data until hardening is complete.

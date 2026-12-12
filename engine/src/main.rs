@@ -1,4 +1,6 @@
 mod ai;
+mod extract;
+mod search;
 use axum::{extract::State, http::StatusCode, routing::{get,post}, Json, Router};
 use chrono::Utc;
 use regex::Regex;
@@ -43,21 +45,29 @@ fn state_data(app:&App)->Result<Dashboard,String>{let db=app.db.lock().map_err(|
 async fn state(State(app):State<App>)->Api<Dashboard>{Ok(Json(state_data(&app).map_err(err)?))}
 async fn sample(State(app):State<App>)->Api<ResultCount>{let p=child_dir(&app.root,"Downloads").map_err(err)?;let samples=[("Invoice.txt","TAX INVOICE\nVendor: Acme Studio\nInvoice date: 2026-11-03\nInvoice No: INV-1042\nAmount due: INR 12,500.00\n"),("Project notes.txt","Notes for the next project.\n"),("Travel plans.txt","Flight ticket and hotel booking.\n")];let mut n=0;for (name,contents) in samples{if let Ok(mut f)=File::options().write(true).create_new(true).open(p.join(name)){f.write_all(contents.as_bytes()).map_err(err)?;n+=1}}Ok(Json(ResultCount{count:n,errors:vec![]}))}
 async fn preview(State(app):State<App>,Json(input):Json<Folder>)->Api<ResultCount>{let dir=child_dir(&app.root,&input.folder).map_err(err)?;if dir.starts_with(app.root.join("Sorted")){return Err(err("Choose a source folder outside Sorted."))}let db=app.db.lock().map_err(err)?;let mut count=0;for entry in fs::read_dir(dir).map_err(err)?{if count>=200{break}let entry=match entry{Ok(v)=>v,Err(_)=>continue};let path=entry.path();let name=entry.file_name().to_string_lossy().to_lowercase();if name.starts_with("~$")||[".crdownload",".part",".tmp",".partial",".download"].iter().any(|x|name.ends_with(x)){continue}let (size,mtime)=match signature(&path){Ok(v)=>v,Err(_)=>continue};let previous:Option<(String,i64,i64)>=db.query_row("SELECT id,size,mtime FROM proposals WHERE src=?1 AND status='pending'",params![path.to_string_lossy().to_string()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).ok();if let Some((id,old_size,old_mtime))=previous{if (old_size,old_mtime)==(size,mtime){continue}db.execute("UPDATE proposals SET status='stale' WHERE id=?1",params![id]).map_err(err)?;}let(category,newname,why)=suggest(&path);let dst=app.root.join("Sorted").join(&category).join(&newname);let now=Utc::now().to_rfc3339();db.execute("INSERT INTO proposals(id,src,dst,name,category,why,size,mtime,status,created) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'pending',?9)",params![Uuid::new_v4().to_string(),path.to_string_lossy().to_string(),dst.to_string_lossy().to_string(),newname,category,why,size,mtime,now]).map_err(err)?;count+=1;}Ok(Json(ResultCount{count,errors:vec![]}))}
+async fn selected_source(app:&App,id:&str)->Result<(PathBuf,i64,i64),String>{
+    let db=app.db.lock().map_err(|e|e.to_string())?;
+    let (src,size,mtime)=db.query_row("SELECT src,size,mtime FROM proposals WHERE id=?1 AND status='pending'",params![id],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?))).map_err(|_|"Suggestion is no longer available.".to_string())?;
+    let path=PathBuf::from(src);let canonical=path.canonicalize().map_err(|_|"File no longer available.".to_string())?;
+    if !canonical.starts_with(&app.root)||signature(&path)?!=(size,mtime){return Err("File changed since the preview. Please preview again.".into())}
+    Ok((path,size,mtime))
+}
+#[derive(Deserialize)] struct ExtractInput { id:String }
+async fn semantic_search(State(app):State<App>,Json(input):Json<search::SearchRequest>)->Api<search::SearchResults>{
+    Ok(Json(search::search(&app,input).await.map_err(err)?))
+}
+async fn extract_preview(State(app):State<App>,Json(input):Json<ExtractInput>)->Api<extract::Extracted>{
+    let (path,size,mtime)=selected_source(&app,&input.id).await.map_err(err)?;
+    let result=extract::read(&path).await.map_err(err)?;
+    if signature(&path).map_err(err)?!=(size,mtime){return Err(err("File changed during extraction. Please preview again."))}
+    Ok(Json(result))
+}
 async fn ai_suggest(State(app):State<App>,Json(input):Json<ai::AiRequest>)->Api<ai::AiSuggestion>{
     ai::validate_model(&input.model).map_err(err)?;
-    let (src,size,mtime)={
-        let db=app.db.lock().map_err(err)?;
-        db.query_row("SELECT src,size,mtime FROM proposals WHERE id=?1 AND status='pending'",params![input.id],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?))).map_err(|_|err("Suggestion is no longer available."))?
-    };
-    let path=PathBuf::from(src);let ext=path.extension().and_then(|v|v.to_str()).unwrap_or("").to_ascii_lowercase();
-    if !["txt","md","csv","log"].contains(&ext.as_str()){return Err(err("Local AI currently supports plain-text files only."))}
-    if size>1_000_000{return Err(err("This text file is too large to analyze."))}
-    let canonical=path.canonicalize().map_err(err)?;
-    if !canonical.starts_with(&app.root)||signature(&path).map_err(err)?!=(size,mtime){return Err(err("File changed since the preview. Please preview again."))}
-    let mut bytes=Vec::new();File::open(&path).map_err(err)?.take(16_000).read_to_end(&mut bytes).map_err(err)?;
-    if bytes.contains(&0){return Err(err("Choose a plain-text file."))}
-    if signature(&path).map_err(err)?!=(size,mtime){return Err(err("File changed during analysis. Please preview again."))}
-    let text=String::from_utf8_lossy(&bytes);
+    let (path,size,mtime)=selected_source(&app,&input.id).await.map_err(err)?;
+    let extracted=extract::read(&path).await.map_err(err)?;
+    if signature(&path).map_err(err)?!=(size,mtime){return Err(err("File changed during extraction. Please preview again."))}
+    let text=extracted.text.chars().take(12_000).collect::<String>();
     let result=ai::suggest(&text,&path,&input.model).await.map_err(err)?;
     if signature(&path).map_err(err)?!=(size,mtime){return Err(err("File changed during analysis. Please preview again."))}
     Ok(Json(result))
@@ -104,5 +114,5 @@ async fn undo(State(app):State<App>,Json(input):Json<Batch>)->Api<ResultCount>{l
 async fn health()->Json<serde_json::Value>{Json(serde_json::json!({"ok":true,"engine":"rust"}))}
 #[tokio::main] async fn main()->Result<(),Box<dyn std::error::Error>>{let base=std::env::var("DROPSORT_ROOT").unwrap_or_else(|_|"./workspace".into());fs::create_dir_all(&base)?;let root=PathBuf::from(base).canonicalize()?;fs::create_dir_all(root.join("Downloads"))?;fs::create_dir_all(root.join("Sorted"))?;let db=Connection::open(root.join("dropsort.sqlite3"))?;db.execute_batch("PRAGMA journal_mode=WAL;CREATE TABLE IF NOT EXISTS proposals(id TEXT PRIMARY KEY,src TEXT NOT NULL,dst TEXT NOT NULL,name TEXT NOT NULL,category TEXT NOT NULL,why TEXT NOT NULL,size INTEGER NOT NULL,mtime INTEGER NOT NULL,status TEXT NOT NULL,created TEXT NOT NULL);CREATE TABLE IF NOT EXISTS operations(id TEXT PRIMARY KEY,batch TEXT NOT NULL,src TEXT NOT NULL,dst TEXT NOT NULL,hash TEXT NOT NULL,status TEXT NOT NULL,created TEXT NOT NULL);")?;{let mut q=db.prepare("SELECT id,src,dst,hash FROM operations WHERE status='pending'")?;let pending=q.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?)))?.collect::<Result<Vec<_>,_>>()?;for(id,src,dst,hash)in pending{let status=if !Path::new(&src).exists()&&Path::new(&dst).is_file()&&digest(Path::new(&dst)).ok().as_deref()==Some(&hash){"done"}else{"failed"};db.execute("UPDATE operations SET status=?1 WHERE id=?2",params![status,id])?;if status=="done"{db.execute("UPDATE proposals SET status='applied' WHERE src=?1 AND status='pending'",params![src])?;}}}
 {let mut q=db.prepare("SELECT id,src,dst,hash FROM operations WHERE status='undoing'")?;let pending=q.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?)))?.collect::<Result<Vec<_>,_>>()?;for(id,src,dst,hash)in pending{let status=if Path::new(&src).is_file()&&!Path::new(&dst).exists()&&digest(Path::new(&src)).ok().as_deref()==Some(&hash){"undone"}else if !Path::new(&src).exists()&&Path::new(&dst).is_file()&&digest(Path::new(&dst)).ok().as_deref()==Some(&hash){"done"}else{"undo_failed"};db.execute("UPDATE operations SET status=?1 WHERE id=?2",params![status,id])?;}}
-let app=App{root:root.clone(),db:Arc::new(Mutex::new(db))};let router=Router::new().route("/api/health",get(health)).route("/api/state",get(state)).route("/api/sample",post(sample)).route("/api/preview",post(preview)).route("/api/ai-suggest",post(ai_suggest)).route("/api/edit",post(edit_proposal)).route("/api/dismiss",post(dismiss)).route("/api/duplicates",post(duplicates)).route("/api/apply",post(apply)).route("/api/undo",post(undo)).with_state(app);let addr=std::env::var("DROPSORT_ENGINE_ADDR").unwrap_or_else(|_|"127.0.0.1:4312".into());let listener=tokio::net::TcpListener::bind(&addr).await?;println!("DropSort Rust engine: {addr}; workspace: {}",root.display());axum::serve(listener,router).await?;Ok(())}
+let app=App{root:root.clone(),db:Arc::new(Mutex::new(db))};let router=Router::new().route("/api/health",get(health)).route("/api/state",get(state)).route("/api/sample",post(sample)).route("/api/preview",post(preview)).route("/api/search",post(semantic_search)).route("/api/extract",post(extract_preview)).route("/api/ai-suggest",post(ai_suggest)).route("/api/edit",post(edit_proposal)).route("/api/dismiss",post(dismiss)).route("/api/duplicates",post(duplicates)).route("/api/apply",post(apply)).route("/api/undo",post(undo)).with_state(app);let addr=std::env::var("DROPSORT_ENGINE_ADDR").unwrap_or_else(|_|"127.0.0.1:4312".into());let listener=tokio::net::TcpListener::bind(&addr).await?;println!("DropSort Rust engine: {addr}; workspace: {}",root.display());axum::serve(listener,router).await?;Ok(())}
 #[cfg(test)]mod tests{use super::*;#[test]fn sanitize(){assert_eq!(component("AC/DC: Live?"),"AC-DC- Live-");assert_eq!(component("CON.txt"),"_CON.txt");}#[test]fn edit_validation(){let src=Path::new("invoice.txt");assert!(validate_edit("Invoice 2026.txt","Finance",src).is_ok());for name in ["../oops.txt","CON.txt","invoice.pdf",".hidden.txt","Invoice?.txt"]{assert!(validate_edit(name,"Finance",src).is_err(),"{name}");}assert!(validate_edit("Invoice.txt","../escape",src).is_err());}#[test]fn suggested_invoice(){let p=std::env::temp_dir().join(format!("dropsort-{}.txt",Uuid::new_v4()));fs::write(&p,"TAX INVOICE\nVendor: Acme Studio\nInvoice date: 2026-11-03\nInvoice No: INV-1042\n").unwrap();let(c,n,_)=suggest(&p);assert_eq!(c,"Finance");assert_eq!(n,"2026-11-03 - Acme Studio - INV-1042.txt");fs::remove_file(p).unwrap();}}

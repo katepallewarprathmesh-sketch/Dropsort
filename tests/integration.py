@@ -22,10 +22,15 @@ with tempfile.TemporaryDirectory(prefix='dropsort-test-') as temp:
     class MockOllama(BaseHTTPRequestHandler):
         def log_message(self, *args): pass
         def do_POST(self):
-            assert self.path == '/api/generate'
             payload=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
-            stem='../escape' if payload['model']=='unsafe' else 'Thoughtful document'
-            response=json.dumps({'response':json.dumps({'stem':stem,'category':'Documents','reason':'A text document'})}).encode()
+            if self.path == '/api/embed':
+                vectors = [[1.0,0.0] if 'matching example' in t else [0.0,1.0] for t in payload['input']]
+                if payload['model']=='malformed': vectors = [[0.0,0.0]]
+                response=json.dumps({'embeddings':vectors}).encode()
+            else:
+                assert self.path == '/api/generate'
+                stem='../escape' if payload['model']=='unsafe' else 'Thoughtful document'
+                response=json.dumps({'response':json.dumps({'stem':stem,'category':'Documents','reason':'A text document'})}).encode()
             self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(response)));self.end_headers();self.wfile.write(response)
     model=ThreadingHTTPServer(('127.0.0.1',0),MockOllama)
     model_thread=Thread(target=model.serve_forever,daemon=True);model_thread.start()
@@ -60,6 +65,12 @@ with tempfile.TemporaryDirectory(prefix='dropsort-test-') as temp:
         assert call('preview', {'folder':'Downloads'})['count']==3
         proposals=call('state')['proposals']
         p=next(p for p in proposals if p['src'].endswith('alpha.txt'))
+        extracted=call('extract', {'id':p['id']})
+        assert extracted['text']=='matching example' and extracted['method']=='Plain text'
+        search=call('search', {'query':'matching example','model':'test-model'})
+        assert search['scanned']==3 and search['hits'][0]['source'].endswith(('alpha.txt','beta.txt'))
+        assert search['hits'][0]['excerpt']=='matching example' and search['hits'][0]['similarity']>0.99
+        call('search', {'query':'matching example','model':'malformed'}, 400)
         suggestion=call('ai-suggest', {'id':p['id'],'model':'test-model'})
         assert suggestion['name']=='Thoughtful document.txt' and suggestion['category']=='Documents'
         assert (folder/'alpha.txt').read_text()=='matching example\n'
@@ -84,7 +95,7 @@ with tempfile.TemporaryDirectory(prefix='dropsort-test-') as temp:
         new=[p for p in call('state')['proposals'] if p['src'].endswith('beta.txt')]
         assert len(new)==1 and new[0]['id']!=q['id']
         assert call('dismiss', {'ids':[new[0]['id']]})['count']==1
-        print('PASS: mocked local AI, validation, no AI side effects, duplicate scan, edit, apply, undo, stale refresh and dismiss')
+        print('PASS: mocked local AI and semantic retrieval, source excerpts, validation, no AI side effects, duplicate scan, edit, apply, undo, stale refresh and dismiss')
     finally:
         proc.terminate()
         try: proc.wait(timeout=5)

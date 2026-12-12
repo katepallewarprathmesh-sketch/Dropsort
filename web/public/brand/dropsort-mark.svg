@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">DropSort logo</title><desc id="desc">A paper fold settles into three ordered layers.</desc>
+<rect width="256" height="256" rx="72" fill="#6546bb"/>
+<path d="M128 38C106 65 68 100 68 139c0 33 27 59 60 59s60-26 60-59c0-39-38-74-60-101Z" fill="#fff"/>
+<path d="M128 38v42c0 10 8 18 18 18h30c-13-24-33-46-48-60Z" fill="#d7c7ff"/>
+<path d="M88 132h80M96 149h64M107 166h42" fill="none" stroke="#6546bb" stroke-width="10" stroke-linecap="round"/>
+<circle cx="184" cy="69" r="7" fill="#d7c7ff"/>
+</svg>

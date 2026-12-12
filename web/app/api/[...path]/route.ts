@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 export const dynamic = 'force-dynamic';
-const allowed = new Set(['health', 'state', 'sample', 'preview', 'apply', 'undo', 'edit', 'dismiss', 'duplicates', 'ai-suggest']);
+const allowed = new Set(['health', 'state', 'sample', 'preview', 'apply', 'undo', 'edit', 'dismiss', 'duplicates', 'ai-suggest', 'extract', 'search']);
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   // The Rust engine operates locally, not in a Vercel function.
   if (process.env.VERCEL) return Response.json({error:'Run the DropSort engine locally to organize files.'}, {status:503});

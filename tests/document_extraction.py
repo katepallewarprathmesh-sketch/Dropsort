@@ -1,0 +1,40 @@
+"""Real-tool extraction test: python tests/document_extraction.py <engine binary>.
+Requires Poppler's pdftotext/pdftoppm and Tesseract English in PATH.
+All files used here are synthetic fixtures.
+"""
+from pathlib import Path
+import json, os, shutil, socket, subprocess, sys, tempfile, time
+from urllib.request import Request, urlopen
+from urllib.error import URLError
+
+for tool in ('pdftotext','pdftoppm','tesseract'):
+    if not shutil.which(tool):
+        print(f'SKIP: {tool} not installed');sys.exit(0)
+binary=str(Path(sys.argv[1]).resolve())
+fixtures=Path(__file__).parent/'fixtures'
+with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+    proc=subprocess.Popen([binary],env={**os.environ,'DROPSORT_ROOT':temp,'DROPSORT_ENGINE_ADDR':f'127.0.0.1:{port}'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    def call(path,body=None):
+        data=json.dumps(body).encode() if body is not None else None
+        with urlopen(Request(f'http://127.0.0.1:{port}/api/{path}',data=data,headers={'Content-Type':'application/json'}),timeout=45) as response:return json.load(response)
+    try:
+        for _ in range(100):
+            try:call('health');break
+            except (URLError,ConnectionError):time.sleep(.1)
+        folder=Path(temp)/'Downloads'
+        for name in ('invoice-text.pdf','invoice-scan.pdf','invoice-scan.png'):shutil.copy(fixtures/name,folder/name)
+        assert call('preview',{'folder':'Downloads'})['count']==3
+        items=call('state')['proposals']
+        for name,method in [('invoice-text.pdf','PDF text layer'),('invoice-scan.pdf','OCR of PDF page 1'),('invoice-scan.png','Image OCR')]:
+            p=next(x for x in items if Path(x['src']).name==name)
+            result=call('extract',{'id':p['id']})
+            assert method in result['method'],result
+            assert 'ACME' in result['text'].upper() and '12500' in result['text'],result
+            assert (folder/name).exists()
+            print('PASS:',name,result['method'])
+    finally:
+        proc.terminate()
+        try:proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:proc.kill();proc.wait()
