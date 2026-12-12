@@ -1,0 +1,6 @@
+/target/
+/web/node_modules/
+/web/.next/
+/workspace/
+*.sqlite3*
+/web/public/downloads/
