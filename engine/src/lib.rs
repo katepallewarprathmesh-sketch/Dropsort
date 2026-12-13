@@ -1,4 +1,5 @@
 mod ai;
+mod gemini;
 mod extract;
 mod search;
 mod keyword;
@@ -69,11 +70,13 @@ async fn extract_preview(State(app):State<App>,Json(input):Json<ExtractInput>)->
 }
 async fn ai_suggest(State(app):State<App>,Json(input):Json<ai::AiRequest>)->Api<ai::AiSuggestion>{
     ai::validate_model(&input.model).map_err(err)?;
+    let provider=input.provider.as_deref().unwrap_or("ollama");
+    match provider {"ollama"=>{},"gemini"=>gemini::validate_credentials(input.api_key.as_deref().unwrap_or(""),input.cloud_consent).map_err(err)?,_=>return Err(err("Unknown AI provider."))}
     let (path,size,mtime)=selected_source(&app,&input.id).await.map_err(err)?;
     let extracted=extract::read(&path).await.map_err(err)?;
     if signature(&path).map_err(err)?!=(size,mtime){return Err(err("File changed during extraction. Please preview again."))}
     let text=extracted.text.chars().take(12_000).collect::<String>();
-    let result=ai::suggest(&text,&path,&input.model).await.map_err(err)?;
+    let result=if provider=="gemini" {gemini::suggest(&text,&path,&input.model,input.api_key.as_deref().unwrap_or(""),input.cloud_consent).await} else {ai::suggest(&text,&path,&input.model).await}.map_err(err)?;
     if signature(&path).map_err(err)?!=(size,mtime){return Err(err("File changed during analysis. Please preview again."))}
     Ok(Json(result))
 }
