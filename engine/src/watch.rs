@@ -168,6 +168,7 @@ mod tests {
         let root=base.join("files");fs::create_dir_all(&root).unwrap();
         let path=root.join("new.txt");fs::write(&path,"contents").unwrap();
         let app=crate::open_selected_workspace(&root,&base.join("journal.sqlite3")).unwrap();
+        let path=path.canonicalize().unwrap();
         {
             let db=app.db.lock().unwrap();
             for i in 0..MAX_PROPOSALS {
