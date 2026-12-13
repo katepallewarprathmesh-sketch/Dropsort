@@ -40,3 +40,15 @@ test('download cards render a direct installer link, not a repository page',()=>
  assert.match(html,/href="https:\/\/github\.com\/katepallewarprathmesh-sketch\/Dropsort\/releases\/download\/v1\.0\/DropSort_1\.0_x64-setup\.exe"/);
  assert.match(html,/Windows/);assert.match(html,/macOS/);assert.match(html,/Linux/);assert.equal((html.match(/In preparation/g)||[]).length,2);
 });
+
+test('installer labels explain architecture and format without exposing raw filenames as button text',()=>{
+ const file=path.join(__dirname,'../app/components/Downloads.tsx');
+ const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
+ const component=new Module(file,module);component.filename=file;component.paths=module.paths;component._compile(js,file);
+ const React=require('react');const {renderToStaticMarkup}=require('react-dom/server');
+ const downloads=parseRelease({tag_name:'v1.0',assets:[asset('DropSort_1.0_x64-setup.exe'),asset('DropSort_1.0_aarch64.dmg'),asset('DropSort_1.0_x64.dmg'),asset('DropSort_1.0_amd64.AppImage'),asset('DropSort_1.0_amd64.deb')]});
+ const html=renderToStaticMarkup(React.createElement(component.exports.default,{downloads}));
+ for(const label of ['Apple silicon · DMG','Intel · DMG','64-bit · AppImage','64-bit · DEB','64-bit · Installer'])assert.ok(html.includes(label),label);
+ assert.equal((html.match(/class="download-link"/g)||[]).length,5);
+ assert.doesNotMatch(html,/>DropSort_1\.0/);
+});
