@@ -1,6 +1,6 @@
 [package]
 name = "dropsort-desktop"
-version = "0.2.0"
+version = "0.3.0"
 description = "A local-first desktop file organizer"
 authors = ["DropSort"]
 edition = "2021"

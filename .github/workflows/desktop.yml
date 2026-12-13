@@ -2,7 +2,7 @@ name: Desktop installer builds
 on:
   workflow_dispatch:
   push:
-    branches: [desktop-installers]
+    branches: [desktop-installers, watch-folders]
     tags: ["v*"]
 permissions:
   contents: read

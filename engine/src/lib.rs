@@ -1,6 +1,7 @@
 mod ai;
 mod extract;
 mod search;
+pub mod watch;
 use axum::{extract::State, http::StatusCode, routing::{get,post}, Json, Router};
 use chrono::Utc;
 use regex::Regex;
