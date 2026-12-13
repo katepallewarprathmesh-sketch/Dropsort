@@ -8,7 +8,7 @@ const MAX_RESPONSE:usize=2_000_000;
 
 pub fn validate_credentials(key:&str,consent:bool)->Result<(),String>{
     if !consent{return Err("Confirm that you want to send document text to Google.".into())}
-    if key.is_empty()||key.len()>256||!key.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'_'||b==b'-'){return Err("Enter a valid Gemini API key.".into())}Ok(())
+    if key.is_empty()||key.len()>256||!key.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'_'||b==b'-'||b==b'.'){return Err("Enter a valid Gemini API key.".into())}Ok(())
 }
 fn validate_google_model(model:&str)->Result<(),String>{
     if model.is_empty()||model.len()>100||!model.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'-'||b==b'_'){return Err("Enter a valid Gemini model name.".into())}Ok(())
@@ -48,7 +48,7 @@ pub async fn embed(model:&str,texts:Vec<String>,key:&str,consent:bool)->Result<V
 }
 #[cfg(test)]mod tests{
  use super::*;
- #[test]fn credentials_and_model_validation(){assert!(validate_credentials("abc-123",false).is_err());assert!(validate_credentials("bad\nkey",true).is_err());assert!(validate_credentials("abc-123",true).is_ok());assert!(validate_google_model("../../evil").is_err());}
+ #[test]fn credentials_and_model_validation(){assert!(validate_credentials("abc-123",false).is_err());assert!(validate_credentials("bad\nkey",true).is_err());assert!(validate_credentials("abc-123",true).is_ok());assert!(validate_credentials("prefix.example-key",true).is_ok());assert!(validate_credentials("prefix.example-key\r\ninjected",true).is_err());assert!(validate_google_model("../../evil").is_err());}
  #[test]fn suggestion_is_validated_and_never_changes_extension(){let p=Path::new("invoice.pdf");let safe=json!({"candidates":[{"content":{"parts":[{"text":"{\"stem\":\"Acme Invoice\",\"category\":\"Finance\",\"reason\":\"Invoice\"}"}]}}]});assert_eq!(suggestion_result(&safe,p,"gemini").unwrap().name,"Acme Invoice.pdf");let unsafe_value=json!({"candidates":[{"content":{"parts":[{"text":"{\"stem\":\"../bad\",\"category\":\"Finance\",\"reason\":\"x\"}"}]}}]});assert!(suggestion_result(&unsafe_value,p,"gemini").is_err());}
  #[test]fn embedding_payload_and_validation(){let p=embeddings_payload("gemini-embedding-001",&["query".into(),"document".into()]);assert_eq!(p["requests"][0]["taskType"],"RETRIEVAL_QUERY");assert_eq!(p["requests"][1]["taskType"],"RETRIEVAL_DOCUMENT");assert!(embeddings_result(json!({"embeddings":[{"values":[1.,0.]},{"values":[0.,1.]}]}),2).is_ok());assert!(embeddings_result(json!({"embeddings":[{"values":[0.,0.]}]}),1).is_err());}
  #[tokio::test]async fn transport_uses_header_and_does_not_leak_google_error_body(){use axum::{routing::post as route,Router,http::{HeaderMap,StatusCode}};use tokio::net::TcpListener;
