@@ -12,7 +12,7 @@ struct WorkspaceInner { app: dropsort_engine::App, watcher: Option<dropsort_engi
 #[tauri::command]
 async fn desktop_api(state:State<'_,Workspace>, path:String, body:Option<serde_json::Value>) -> Result<serde_json::Value,String> {
     let get = matches!(path.as_str(), "health" | "state");
-    let post = matches!(path.as_str(), "sample" | "preview" | "rule-add" | "rule-delete" | "apply" | "undo" | "edit" | "dismiss" | "duplicates" | "ai-suggest" | "extract" | "search");
+    let post = matches!(path.as_str(), "sample" | "preview" | "keyword-search" | "rule-add" | "rule-delete" | "rule-move" | "apply" | "undo" | "edit" | "dismiss" | "duplicates" | "ai-suggest" | "extract" | "search");
     if (!get && !post) || (get && body.is_some()) || (post && body.is_none()) {return Err("Unknown action.".into())}
     let payload = match body {Some(data)=>serde_json::to_vec(&data).map_err(|e|e.to_string())?,None=>Vec::new()};
     if payload.len()>64_000 {return Err("Request is too large.".into())}

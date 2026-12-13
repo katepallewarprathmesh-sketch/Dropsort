@@ -91,3 +91,24 @@ async fn long_filename_is_never_moved_with_a_changed_extension(){
     else {let state=request(&router,"/api/state",None,StatusCode::OK).await;let dest=state["operations"][0]["dst"].as_str().unwrap();assert!(dest.to_ascii_lowercase().ends_with(".txt"));assert_eq!(std::fs::read(dest).unwrap(),b"important");}
     drop(router);std::fs::remove_dir_all(base).unwrap();
 }
+
+#[tokio::test]
+async fn reordering_rules_changes_only_future_proposals_and_survives_restart(){
+ let base=std::env::temp_dir().join(format!("dropsort-rule-order-{}",uuid::Uuid::new_v4()));let root=base.join("files");std::fs::create_dir_all(&root).unwrap();let db=base.join("journal.sqlite3");std::fs::write(root.join("invoice.txt"),b"test").unwrap();
+ let app=dropsort_engine::open_selected_workspace(&root,&db).unwrap();let router=dropsort_engine::router(app);
+ for (name,category) in [("first","Documents"),("second","Finance")] {request(&router,"/api/rule-add",Some(json!({"name":name,"contains":"invoice","extension":"","category":category})),StatusCode::OK).await;}
+ request(&router,"/api/preview",Some(json!({"folder":"."})),StatusCode::OK).await;let state=request(&router,"/api/state",None,StatusCode::OK).await;
+ let first=state["rules"][0]["id"].as_str().unwrap().to_string();let second=state["rules"][1]["id"].as_str().unwrap().to_string();let proposal=state["proposals"][0]["id"].as_str().unwrap().to_string();assert_eq!(state["proposals"][0]["category"],"Documents");
+ request(&router,"/api/rule-move",Some(json!({"id":second,"direction":"up"})),StatusCode::OK).await;let state=request(&router,"/api/state",None,StatusCode::OK).await;assert_eq!(state["rules"][0]["id"],second);assert_eq!(state["rules"][1]["id"],first);assert_eq!(state["proposals"][0]["category"],"Documents");
+ request(&router,"/api/rule-move",Some(json!({"id":first,"direction":"invalid"})),StatusCode::BAD_REQUEST).await;
+ request(&router,"/api/dismiss",Some(json!({"ids":[proposal]})),StatusCode::OK).await;request(&router,"/api/preview",Some(json!({"folder":"."})),StatusCode::OK).await;assert_eq!(request(&router,"/api/state",None,StatusCode::OK).await["proposals"][0]["category"],"Finance");
+ drop(router);let app=dropsort_engine::open_selected_workspace(&root,&db).unwrap();let router=dropsort_engine::router(app);assert_eq!(request(&router,"/api/state",None,StatusCode::OK).await["rules"][0]["id"],second);
+ drop(router);std::fs::remove_dir_all(base).unwrap();
+}
+#[tokio::test] async fn existing_rules_are_migrated_in_their_original_order(){
+ let base=std::env::temp_dir().join(format!("dropsort-old-rules-{}",uuid::Uuid::new_v4()));let root=base.join("files");std::fs::create_dir_all(&root).unwrap();let db=base.join("journal.sqlite3");
+ let conn=rusqlite::Connection::open(&db).unwrap();conn.execute_batch("CREATE TABLE rules(id TEXT PRIMARY KEY,name TEXT NOT NULL,contains TEXT NOT NULL,extension TEXT NOT NULL,category TEXT NOT NULL); INSERT INTO rules VALUES('a','Old first','','txt','Finance'); INSERT INTO rules VALUES('b','Old second','','txt','Travel');").unwrap();drop(conn);
+ let app=dropsort_engine::open_selected_workspace(&root,&db).unwrap();let router=dropsort_engine::router(app);let state=request(&router,"/api/state",None,StatusCode::OK).await;assert_eq!(state["rules"][0]["id"],"a");assert_eq!(state["rules"][1]["id"],"b");
+ request(&router,"/api/rule-move",Some(json!({"id":"b","direction":"up"})),StatusCode::OK).await;drop(router);
+ let app=dropsort_engine::open_selected_workspace(&root,&db).unwrap();let router=dropsort_engine::router(app);let state=request(&router,"/api/state",None,StatusCode::OK).await;assert_eq!(state["rules"][0]["id"],"b");assert_eq!(state["rules"][1]["id"],"a");drop(router);std::fs::remove_dir_all(base).unwrap();
+}

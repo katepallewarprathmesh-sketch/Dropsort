@@ -14,15 +14,16 @@ The website includes recordings of the shared DropSort interface connected to th
 ## What works
 
 - Choose a folder, preview suggestions, edit names and categories, select files to organize, and undo supported batches.
-- **Folder rules:** match name text, extension, or both; send matching suggestions to a selected category. Rules are stored per folder and evaluated in creation order. Suggestions always require review; creating a rule does not move files or change existing suggestions. Dismiss and preview again to apply changed rules to pending files.
+- **Folder rules:** match name text, extension, or both; send matching suggestions to a selected category. Rules are stored per folder and evaluated in the order shown; use the arrows to change priority. Suggestions always require review; creating a rule does not move files or change existing suggestions. Dismiss and preview again to apply changed rules to pending files.
 - **Folder watching:** opt in to watch one selected folder while the app is open. Settled new or changed files are queued for review, not moved automatically. Watching is nonrecursive and stops on restart. Details: [folder watching](docs/folder-watching.md).
 - **Duplicate finder:** identify exact matches by size and BLAKE3 hash, without moving or deleting them; currently scans up to 200 files.
 - **Document text:** read supported plain text, PDFs and images, with size and execution limits. PDF/OCR support requires separately installed Poppler and Tesseract commands. PDF text covers up to 10 pages; OCR of scanned PDFs covers the first page; OCR is currently English.
+- **Keyword search:** search pending filenames and the first 32 KB of supported plain-text files (up to 20 MB). Exact-phrase matching is case-insensitive, scans at most 200 pending files and returns at most 50 hits. It is on demand, not an index; it does not search PDF or image contents. No model or network connection is required.
 - **Optional AI:** a user-installed local Ollama service and models can propose a filename/category or rank up to 12 pending files by meaning. Results require review. DropSort does not install the models; PDF/OCR extraction has separate requirements. Model-backed inference has not yet been verified end to end with a real model in our test environment.
 
 ## Rules
 
-Choose a folder, open **Rules**, and create a name, a name-contains condition and/or a file extension, and one of the available destinations. If both conditions are supplied, both must match. Matching is case-insensitive. The first matching rule wins. Rules apply to new previews and watched files for that folder; the default built-in categorization still applies when no rule matches. The destination is a category under that folder's `Sorted` directory. Changing or deleting a rule does not change files or existing pending suggestions.
+Choose a folder, open **Rules**, and create a name, a name-contains condition and/or a file extension, and one of the available destinations. If both conditions are supplied, both must match. Matching is case-insensitive. The first matching rule wins; use the up/down buttons to change priority. Rules apply to new previews and watched files for that folder; the default built-in categorization still applies when no rule matches. The destination is a category under that folder's `Sorted` directory. Changing or deleting a rule does not change files or existing pending suggestions.
 
 ## AI setup
 
@@ -58,6 +59,6 @@ Native release builds run in the four-platform GitHub Actions matrix. The Micros
 
 ## Product roadmap
 
-Still to do: real-machine install/update/uninstall testing; broader file-safety and interruption testing; customizable folder destinations and rule ordering; multiple persistent watched folders and tray controls; easier model/extractor setup; indexed search and grounded answers; and verified distribution/signing where available. Supabase is not required by the local organizer. Any future cloud features require explicit opt-in.
+Still to do: real-machine install/update/uninstall testing; broader file-safety and interruption testing; customizable folder destinations; multiple persistent watched folders and tray controls; easier model/extractor setup; indexed search and grounded answers; and verified distribution/signing where available. Supabase is not required by the local organizer. Any future cloud features require explicit opt-in.
 
 License: [Apache 2.0](LICENSE).
