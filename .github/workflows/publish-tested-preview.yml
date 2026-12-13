@@ -1,4 +1,4 @@
-# Bootstrap the first preview from the already successful four-platform run.
+# Publish the folder-watching preview from the verified four-platform run.
 # Future versions use the tag-triggered desktop.yml pipeline instead.
 name: Publish tested desktop preview
 on:
@@ -23,33 +23,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          run=49011160929
-          tested=9547a4bd34f907d01611c6070ae29469f06e9654
+          run=49078619808
+          tested=b77b0bef4ba2c071cb593f1c7522d82b10d60345
           gh api "repos/$REPO/actions/runs/$run" > run.json
-          python3 -c 'import json; d=json.load(open("run.json")); assert d["head_sha"] == "9547a4bd34f907d01611c6070ae29469f06e9654" and d["status"] == "completed" and d["conclusion"] == "success", "Build run must be successful and match the source commit"'
+          python3 -c 'import json; d=json.load(open("run.json")); assert d["head_sha"] == "b77b0bef4ba2c071cb593f1c7522d82b10d60345" and d["status"] == "completed" and d["conclusion"] == "success", "Build run must be successful and match the source commit"'
           git diff --exit-code "$tested" "$GITHUB_SHA" -- desktop engine Cargo.toml Cargo.lock web/app/components/Organizer.tsx web/app/style.css
       - name: Download the previously tested installers
         uses: actions/download-artifact@v6
         with:
           github-token: ${{ github.token }}
-          run-id: 49011160929
+          run-id: 49078619808
           pattern: dropsort-*
           path: artifacts
       - name: Validate and stage installers
         run: |
           python3 -m unittest discover -s tests -p test_release_staging.py -v
-          python3 scripts/stage-release.py artifacts release-assets v0.2.0
+          python3 scripts/stage-release.py artifacts release-assets v0.3.0
       - name: Publish preview
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          tag=desktop-preview-0.2.0
+          tag=v0.3.0
           if gh release view "$tag" >/dev/null 2>&1; then
             echo 'Preview release already exists; refusing to overwrite it.'
             exit 1
           fi
-          gh release create "$tag" --target 9547a4bd34f907d01611c6070ae29469f06e9654 --draft --title 'DropSort desktop preview 0.2.0' --notes 'Review-first desktop preview. Choose a folder, review suggestions, organize selected files, and undo batches. The installers are unsigned and the macOS app is not notarized, so operating systems may show security prompts. Planned capabilities remain in development.'
+          gh release create "$tag" --target b77b0bef4ba2c071cb593f1c7522d82b10d60345 --draft --title 'DropSort desktop preview 0.3.0' --notes 'Review-first desktop preview. Watch a selected folder while the app is open, review new file suggestions, organize selected files, and undo batches. The installers are unsigned and the macOS app is not notarized, so operating systems may show security prompts. Planned capabilities remain in development.'
           gh release upload "$tag" release-assets/*
           gh release edit "$tag" --draft=false --latest
