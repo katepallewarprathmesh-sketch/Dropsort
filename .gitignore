@@ -4,3 +4,5 @@
 /workspace/
 *.sqlite3*
 /web/public/downloads/
+
+/desktop/store/work/
