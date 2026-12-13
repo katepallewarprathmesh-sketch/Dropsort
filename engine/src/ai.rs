@@ -10,7 +10,7 @@ use tokio::net::TcpStream;
 use crate::{validate_edit, CATEGORIES};
 
 #[derive(Deserialize)]
-pub struct AiRequest { pub id: String, pub model: String }
+pub struct AiRequest { pub id: String, pub model: String, #[serde(default)] pub provider: Option<String>, #[serde(default)] pub api_key: Option<String>, #[serde(default)] pub cloud_consent: bool }
 #[derive(Serialize)]
 pub struct AiSuggestion { pub name: String, pub category: String, pub reason: String, pub model: String }
 #[derive(Deserialize)]
@@ -23,7 +23,7 @@ pub fn validate_model(model: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn parse_suggestion(raw: &str, original: &Path, model: &str) -> Result<AiSuggestion, String> {
+pub(crate) fn parse_suggestion(raw: &str, original: &Path, model: &str) -> Result<AiSuggestion, String> {
     let parsed: ModelOutput = serde_json::from_str(raw).map_err(|_| "The model returned an invalid suggestion. Try again or edit manually.".to_string())?;
     let stem = parsed.stem.trim();
     // Reject unsafe output rather than trying to repair an untrusted model response.
