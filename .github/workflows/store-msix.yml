@@ -1,0 +1,95 @@
+name: Microsoft Store package check
+on:
+  workflow_dispatch:
+  push:
+    branches: [store-msix]
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+      MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+      MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Check MSIX manifest generation
+        run: node --test desktop/store/manifest.test.mjs
+      - name: Test engine
+        run: cargo test --workspace --locked
+      - name: Install frontend dependencies
+        working-directory: desktop
+        run: npm ci
+      - name: Build Windows desktop app
+        working-directory: desktop
+        run: npx tauri build --no-bundle --target x86_64-pc-windows-msvc -- --locked
+      - name: Build and install a disposable CI-only package
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $makeappx = Get-ChildItem "$kits\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          $signtool = Join-Path (Split-Path $makeappx) 'signtool.exe'
+          if (!(Test-Path $makeappx) -or !(Test-Path $signtool)) { throw 'Windows SDK packaging tools unavailable' }
+          node store/prepare.mjs --ci-test
+          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare CI package layout' }
+          $out = Join-Path $PWD 'store\work\DropSort-CI-test.msix'
+          & $makeappx pack /d 'store\work\layout' /p $out /o
+          if ($LASTEXITCODE -ne 0) { throw 'MakeAppx failed for CI package' }
+          # A disposable CI certificate is trusted only on this ephemeral hosted runner.
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=DropSort CI Test' -CertStoreLocation 'Cert:\CurrentUser\My'
+          $password = ConvertTo-SecureString ([guid]::NewGuid().ToString()) -AsPlainText -Force
+          $pfx = Join-Path $env:RUNNER_TEMP 'dropsort-ci.pfx'
+          $cer = Join-Path $env:RUNNER_TEMP 'dropsort-ci.cer'
+          Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $password | Out-Null
+          Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+          Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+          # SignTool can select the ephemeral certificate by thumbprint without exposing a password.
+          & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /s My $out
+          if ($LASTEXITCODE -ne 0) { throw 'Signing the CI test package failed' }
+          try {
+            Add-AppxPackage -Path $out
+            $package = Get-AppxPackage -Name 'DropSort.CITest'
+            if (!$package) { throw 'Installed test package was not found' }
+            Start-Process explorer.exe "shell:AppsFolder\$($package.PackageFamilyName)!App"
+            Start-Sleep -Seconds 20
+            $app = Get-Process -Name 'dropsort-desktop' -ErrorAction SilentlyContinue
+            if (!$app) { throw 'Packaged DropSort did not remain running after launch' }
+            Write-Host 'CI MSIX installed and packaged DropSort stayed running.'
+            $app | Stop-Process -Force
+            Remove-AppxPackage -Package $package.PackageFullName
+          } finally {
+            Remove-Item $pfx,$cer -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+            Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+          }
+      - name: Prepare unsigned Store submission package when identity is configured
+        if: ${{ env.MSIX_IDENTITY_NAME != '' && env.MSIX_PUBLISHER != '' && env.MSIX_PUBLISHER_DISPLAY_NAME != '' }}
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          node store/prepare.mjs --store
+          if ($LASTEXITCODE -ne 0) { throw 'Store identity validation failed' }
+          & $makeappx pack /d 'store\work\layout' /p 'store\work\DropSort-store-unsigned.msix' /o
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build Store package' }
+      - name: Save unsigned Store submission package
+        if: ${{ env.MSIX_IDENTITY_NAME != '' && env.MSIX_PUBLISHER != '' && env.MSIX_PUBLISHER_DISPLAY_NAME != '' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: dropsort-store-submission-unsigned
+          path: desktop/store/work/DropSort-store-unsigned.msix
+          if-no-files-found: error
+          retention-days: 14
