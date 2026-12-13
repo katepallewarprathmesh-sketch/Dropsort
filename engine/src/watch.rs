@@ -1,6 +1,6 @@
 //! Opt-in, review-only monitoring of one user-selected folder.
 //! Native notifications are coalesced; periodic reconciliation catches missed events.
-use crate::{private_journal, signature, suggest, App};
+use crate::{private_journal, signature, rules, App};
 use chrono::Utc;
 use notify::{Config, Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use rusqlite::params;
@@ -66,9 +66,9 @@ fn scan(app:&App)->Result<HashMap<PathBuf,Stamp>,String>{
 fn queue_file(app:&App,path:&Path,expected:Stamp)->Result<bool,String>{
     if !root_is_safe(app) || eligible(app,path)!=Some(expected) || !path.canonicalize().map(|p|p.starts_with(&app.root)).unwrap_or(false){return Ok(false)}
     File::open(path).map_err(|_|"Waiting until the file can be read.".to_string())?;
-    let (category,name,why)=suggest(path);
-    if eligible(app,path)!=Some(expected){return Ok(false)}
     let db=app.db.lock().map_err(|_|"Could not access the review journal.")?;
+    let (category,name,why)=rules::suggest_for(&db,path)?;
+    if eligible(app,path)!=Some(expected){return Ok(false)}
     let path_str=path.to_str().ok_or("Unsupported file name.")?;
     // Previously dismissed, applied, or undone versions should not reappear unchanged.
     let existing:Option<(String,i64,i64,String)>=db.query_row(

@@ -70,3 +70,16 @@ async fn watcher_stops_if_selected_folder_is_replaced_by_symlink(){
     assert_eq!(watch.status().queued,0);assert!(watch.status().error.is_some());
     watch.stop();drop(watch);std::fs::remove_dir_all(base).unwrap();
 }
+
+#[tokio::test]
+async fn watcher_applies_saved_rules_to_new_files_without_moving_them(){
+    let base=std::env::temp_dir().join(format!("dropsort-watch-rules-{}",uuid::Uuid::new_v4()));
+    let root=base.join("files");std::fs::create_dir_all(&root).unwrap();
+    let app=dropsort_engine::open_selected_workspace(&root,&base.join("journal.sqlite3")).unwrap();
+    let router=dropsort_engine::router(app.clone());
+    request(&router,"/api/rule-add",Some(serde_json::json!({"name":"Receipts","contains":"receipt","extension":"txt","category":"Finance"}))).await;
+    let mut watch=dropsort_engine::watch::start(app).unwrap();
+    std::fs::write(root.join("Receipt.txt"),"dinner out").unwrap();wait_for_count(&watch,1).await;
+    let state=request(&router,"/api/state",None).await;assert_eq!(state["proposals"][0]["category"],"Finance");assert_eq!(state["proposals"][0]["why"],"Rule: Receipts");
+    assert!(root.join("Receipt.txt").exists());assert!(!root.join("Sorted").exists());watch.stop();drop(watch);drop(router);std::fs::remove_dir_all(base).unwrap();
+}

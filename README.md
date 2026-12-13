@@ -1,141 +1,63 @@
 <div align="center">
-  <img src="web/public/brand/dropsort-mark.svg" alt="DropSort logo" width="112" />
+  <img src="web/public/brand/dropsort-mark.svg" alt="DropSort draft mark" width="96" />
   <h1>DropSort</h1>
-  <p><strong>Your files. Understood. Organized. Searchable.</strong></p>
-  <p>A local-first file organizer, built with Rust and Next.js.</p>
-  <p>
-    <a href="https://drop-sort.vercel.app/"><strong>Explore the website</strong></a> ·
-    <a href="#installation">Get started</a> ·
-    <a href="#development-setup">Development</a> ·
-    <a href="docs/PRODUCT_STRATEGY.md">Product strategy</a>
-  </p>
+  <p>A local-first file organizer, built with Rust and Tauri.</p>
+  <p><a href="https://drop-sort.vercel.app/"><strong>Visit DropSort</strong></a> · <a href="https://github.com/katepallewarprathmesh-sketch/Dropsort/releases/latest">Desktop downloads</a></p>
 </div>
 
----
+## Current status
 
-## Introduction
+DropSort is an early desktop preview for Windows, macOS and Linux. Download the latest available build from the [website](https://drop-sort.vercel.app/#download) or [GitHub Releases](https://github.com/katepallewarprathmesh-sketch/Dropsort/releases/latest). Windows builds are currently unsigned, and macOS builds are unsigned and not notarized. Microsoft Store packaging has been tested, but a Store listing requires a verified developer account and Microsoft approval. Linux offers x64 AppImage and DEB; macOS offers Apple silicon and Intel; Windows is x64.
 
-DropSort helps you review, name and organize files in a workspace you control. Preview a folder, inspect proposed destinations, edit suggestions, and move only the files you approve. An activity journal gives you a way to undo supported batches.
+The website includes recordings of the shared DropSort interface connected to the real Rust engine with sample files. The hosted website itself cannot access or organize your local files. The native desktop application does not need a web server to operate.
 
-The project combines a **Rust/Axum engine**, a **Next.js interface**, and a **SQLite journal**. The organizer runs locally; the hosted website is a product introduction and illustrated preview.
+## What works
 
-> **Project status:** Early prototype. Use disposable files while the file engine is being hardened. The project is not yet a packaged desktop application.
+- Choose a folder, preview suggestions, edit names and categories, select files to organize, and undo supported batches.
+- **Folder rules:** match name text, extension, or both; send matching suggestions to a selected category. Rules are stored per folder and evaluated in creation order. Suggestions always require review; creating a rule does not move files or change existing suggestions. Dismiss and preview again to apply changed rules to pending files.
+- **Folder watching:** opt in to watch one selected folder while the app is open. Settled new or changed files are queued for review, not moved automatically. Watching is nonrecursive and stops on restart. Details: [folder watching](docs/folder-watching.md).
+- **Duplicate finder:** identify exact matches by size and BLAKE3 hash, without moving or deleting them; currently scans up to 200 files.
+- **Document text:** read supported plain text, PDFs and images, with size and execution limits. PDF/OCR support requires separately installed Poppler and Tesseract commands. PDF text covers up to 10 pages; OCR of scanned PDFs covers the first page; OCR is currently English.
+- **Optional AI:** a user-installed local Ollama service and models can propose a filename/category or rank up to 12 pending files by meaning. Results require review. DropSort does not install the models; PDF/OCR extraction has separate requirements. Model-backed inference has not yet been verified end to end with a real model in our test environment.
 
-## Screenshots and demo
+## Rules
 
-- **Website and illustrated preview:** [drop-sort.vercel.app](https://drop-sort.vercel.app/)
-- **Interactive local organizer:** run the project below, add example files, and select **Preview folder**.
-- The website's motion walkthroughs and workspace preview are **illustrations**, not recordings of real operations. The hosted website cannot access or organize files on your computer.
+Choose a folder, open **Rules**, and create a name, a name-contains condition and/or a file extension, and one of the available destinations. If both conditions are supplied, both must match. Matching is case-insensitive. The first matching rule wins. Rules apply to new previews and watched files for that folder; the default built-in categorization still applies when no rule matches. The destination is a category under that folder's `Sorted` directory. Changing or deleting a rule does not change files or existing pending suggestions.
 
-## Key features
+## AI setup
 
-| Feature | Available now |
-| --- | --- |
-| Review queue | Preview, filter, select, edit and dismiss suggested moves. |
-| Categorization | Suggest categories from filenames, extensions and bounded text-invoice details. |
-| Document reading | Extract PDF text and perform English OCR on supported images or the first page of a scanned PDF using separately installed tools. |
-| AI suggestions | Ask a locally configured Ollama-compatible service to propose a name and category for extracted content. |
-| Semantic retrieval | Rank up to 12 pending files against a query using a local embedding service; show source paths and excerpts. |
-| Exact duplicates | Compare up to 200 files by size and BLAKE3 hash without moving or deleting them. |
-| Activity and undo | Journal approved moves in SQLite and undo supported batches. |
+Install [Ollama](https://ollama.com/) and compatible models on your computer, then enter their installed model names in DropSort. Example model names are `qwen2.5:3b` for naming and `nomic-embed-text` for search. Model downloads need internet and disk space and are subject to their own licenses. Extracted content is sent to the configured Ollama service only when you request an AI feature. A locally accessible service may still use a remote model or proxy; use a genuinely local model if you want local inference. Search returns excerpts and similarity scores, not verified answers.
 
-PDF/OCR, local-model suggestions and semantic retrieval are **opt-in and require additional software**. Automatic folder watching, full-document indexing, cited generative answers, cross-volume moves, native installers and production-grade security remain work in progress.
+## File safety
 
-## AI capabilities
+File operations are selected by the user, validated by the Rust engine and recorded in a local SQLite journal. Existing destination names are not intentionally overwritten; undo checks the moved file and original path. Moves currently rely on hard links and require the same filesystem. Crash recovery exists but requires broader fault-injection testing. Use copies or disposable files while evaluating this preview. External extractors are separate processes but are not OS-sandboxed. The standalone local HTTP engine has no authentication and must not be exposed to untrusted networks; the desktop app uses an embedded engine instead.
 
-DropSort's optional AI workflow is **review-first**: the model proposes; it does not execute file operations. In the review queue, open a file's edit control to extract its text or request a suggested name and category. The **AI Search** view ranks readable pending files and displays excerpts and source paths; it is not a generative question-answering system.
+## Development
 
-To try the model features, install [Ollama](https://ollama.com/) on the same computer as the Rust engine and download compatible models, for example:
-
-```sh
-ollama pull qwen2.5:3b
-ollama pull nomic-embed-text
-```
-
-Start Ollama, then choose the model names in the interface. Model downloads use the internet, require disk space and have their own license terms. DropSort sends extracted text to the locally configured service **only when you request a model feature**. The service and model are controlled by you; a cloud-backed model or proxy may forward data elsewhere. AI explanations and similarity scores can be wrong and are not verified evidence.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    User["You"] --> UI["Next.js + TypeScript UI"]
-    UI -->|"local HTTP"| API["Rust / Axum engine"]
-    API --> Planner["Review and file operations"]
-    Planner --> Files["Workspace files"]
-    Planner --> Journal[("SQLite journal")]
-    API -->|"on request"| Tools["Poppler / Tesseract"]
-    API -->|"on request"| AI["Ollama-compatible model service"]
-    Website["Hosted website"] -. "setup instructions" .-> User
-```
-
-The Rust engine is the authority for file operations. The web UI forwards local API calls to it. Hosted Vercel functions do not run the engine or connect to a visitor's computer.
-
-## Supabase integration
-
-A Supabase project was used for an earlier DropSort waitlist. **This repository's organizer does not currently implement Supabase authentication, synchronization, billing or storage.** Local file operations do not depend on Supabase. Any future cloud features should be explicit opt-ins and keep original files local by default.
-
-## Privacy and security
-
-- Review and approve proposed file moves; analysis does not move files.
-- The Rust engine confines operations to its configured workspace, checks file signatures, avoids overwriting destinations, and records operations in SQLite.
-- Exact duplicate detection is read-only. AI output is treated as an untrusted suggestion and validated before it can be saved.
-- Extraction tools run as separate processes, with output and time limits, but **are not OS-sandboxed**. Install trusted versions and avoid untrusted documents until further hardening.
-- The local API does not provide authentication and is not a hardened security boundary. **Keep both services bound to localhost**, never expose them to untrusted networks, and test with disposable files.
-- Moves currently rely on hard links and therefore require compatible source and destination paths on the same filesystem. Undo also checks that the destination is unchanged and the original location is free.
-
-## Installation
-
-There are no one-click installers yet. When desktop installers are published as GitHub release assets, the website’s download cards will link directly to the available files. To run the prototype from source on Windows, macOS or Linux, install **Node.js 20+**, npm and a stable [Rust toolchain](https://rustup.rs/), then clone the repository:
-
-```sh
-git clone https://github.com/katepallewarprathmesh-sketch/Dropsort.git
-cd Dropsort
-```
-
-For PDF extraction, install Poppler's `pdftotext` and `pdftoppm`; for image/scanned-PDF OCR, install [Tesseract](https://github.com/tesseract-ocr/tesseract) with English language data. Make these commands available in your `PATH`. These tools are not bundled; installation steps vary by operating system.
-
-The extractor accepts text files, PDFs, PNG, JPEG, TIFF and BMP files up to 20 MB. PDF text extraction checks up to the first 10 pages; if no text is found, OCR processes the first page. Image OCR currently uses English. Outputs and runtime are bounded, and long output may be rejected.
-
-## Development setup
-
-From the repository root, start the engine:
+Prerequisites: Rust stable, Node.js 20+, npm, and OS-specific Tauri build dependencies. To run the local web interface with an engine:
 
 ```sh
 cargo run -p dropsort-engine
-```
-
-In a second terminal, start the frontend:
-
-```sh
+# In another terminal:
 cd web
 npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:3000**, select **Add examples**, and then **Preview folder**. The engine creates a `workspace/Downloads` folder beneath its working directory. Set `DROPSORT_ROOT` to an absolute workspace path before starting the engine to use another location. The default engine address is `127.0.0.1:4312`.
+To build the desktop frontend: `cd desktop && npm ci && npm run build`. Tauri native builds require the platform's prerequisites; see [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
-### Tests
+Tests:
 
 ```sh
 cargo test --workspace --locked
-cargo build --workspace --locked
-python3 tests/integration.py target/debug/dropsort-engine
-python3 tests/document_extraction.py target/debug/dropsort-engine
-cd web && npm run test:downloads && npm run build
+npm --prefix web run test:downloads
+node --test desktop/store/manifest.test.mjs
 ```
 
-On Windows, use `python` and append `.exe` to the engine binary path. The integration test uses a mock model service; it does not measure model quality. The extraction test uses synthetic fixtures and skips if Poppler or Tesseract is unavailable. GitHub Actions defines Rust engine builds for Windows, macOS and Linux; release artifacts are not full desktop installers.
+Native release builds run in the four-platform GitHub Actions matrix. The Microsoft Store packaging check is separate and uses a disposable CI test certificate; unsigned Store artifacts are not end-user installers. See [Store preparation](desktop/store/README.md).
 
-### Hosted development
+## Product roadmap
 
-For Vercel, set the project root to `web`. The hosted site deliberately displays an illustration and local setup link instead of attempting to access a visitor's files.
+Still to do: real-machine install/update/uninstall testing; broader file-safety and interruption testing; customizable folder destinations and rule ordering; multiple persistent watched folders and tray controls; easier model/extractor setup; indexed search and grounded answers; and verified distribution/signing where available. Supabase is not required by the local organizer. Any future cloud features require explicit opt-in.
 
-## Contributing
-
-Issues and pull requests are welcome. Please describe the problem, keep changes focused, and add tests for behavior changes. For file-operation or extraction changes, include safety, recovery and platform considerations. Do not include real personal documents, secrets or model credentials in the repository; use synthetic fixtures instead.
-
-Before opening a pull request, run the engine tests and frontend build above. See [the product strategy](docs/PRODUCT_STRATEGY.md) for priorities and current gaps.
-
-## License
-
-Licensed under the [Apache License 2.0](LICENSE). Third-party tools and models have their own licenses and distribution terms.
+License: [Apache 2.0](LICENSE).
