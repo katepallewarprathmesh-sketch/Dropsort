@@ -2,7 +2,7 @@ name: Desktop installer builds
 on:
   workflow_dispatch:
   push:
-    branches: [desktop-installers, watch-folders, rules-safety, search-rules, cloud-gemini, gemini-key-fix]
+    branches: [desktop-installers, watch-folders, rules-safety, search-rules, cloud-gemini, gemini-key-fix, sharp-demo-videos]
     tags: ["v*"]
 permissions:
   contents: read

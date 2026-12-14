@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Pause, Play} from 'lucide-react';
 
+const mediaVersion = '20261214';
 const films = [
   {id:'review', label:'01 / PREVIEW', title:'A home for everything.', description:'Preview a folder and review suggested names and destinations before organizing.'},
   {id:'edit', label:'02 / RENAME', title:'Make it yours.', description:'Edit a suggested name and save it to your review queue.'},
@@ -63,10 +64,10 @@ function VideoCard({film}: {film: Film}) {
 
   return <article className="video-card">
     <div className="video-frame">
-      <video ref={videoRef} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="none" poster={`/videos/${film.id}.png`}
+      <video ref={videoRef} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="none" poster={`/videos/${film.id}.png?v=${mediaVersion}`}
         aria-label={`${film.title} Silent DropSort demonstration using sample files`}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => {setPlaying(false); setFailed(true);}}>
-        <source src={`/videos/${film.id}.webm`} type="video/webm" />
+        <source src={`/videos/${film.id}.webm?v=${mediaVersion}`} type="video/webm" />
         Your browser does not support video.
       </video>
       {!failed && <button type="button" className="video-toggle" onClick={toggle}
@@ -75,7 +76,7 @@ function VideoCard({film}: {film: Film}) {
       </button>}
       {failed && <span className="video-unavailable">Video unavailable</span>}
     </div>
-    <div className="video-copy"><span>{film.label}</span><h3>{film.title}</h3><p>{film.description}</p><p className="video-source">Recorded in DropSort · sample files</p></div>
+    <div className="video-copy"><span>{film.label}</span><h3>{film.title}</h3><p>{film.description}</p><p className="video-source">DropSort walkthrough · sample files</p></div>
   </article>;
 }
 
