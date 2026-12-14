@@ -108,3 +108,13 @@ button:focus-visible,select:focus-visible{outline:3px solid #7454b9;outline-offs
 .model-setup{margin:12px 0;color:#62596b;font-size:.92rem}.model-setup summary{cursor:pointer;color:#694fa9;font-weight:700}.model-setup p{margin:8px 0}.model-setup code{font-size:.9em;background:#f1edf7;padding:2px 5px;border-radius:4px}
 .search-modes,.rule-actions{display:flex;gap:6px;align-items:center}.search-modes{margin-bottom:14px}.search-modes button[aria-pressed=true]{border-color:#8b6bcc;background:#f0eafb;color:#593f9d}.rule-row>.rule-actions{flex:0 0 auto}.rule-actions .btn{min-width:38px;justify-content:center}@media(max-width:560px){.rule-row{flex-wrap:wrap}.rule-actions{margin-left:44px}}
 .cloud-notice{background:#fff9ec;border:1px solid #ecd8a3;border-radius:10px;padding:12px;margin:12px 0;color:#554529;font-size:.9rem}.cloud-notice p{margin:7px 0}.cloud-notice a{color:#62449e;text-decoration:underline}.cloud-notice label{display:block;font-weight:600}.cloud-notice input[type=password],.semantic-search select,.ai-panel select{display:block;width:100%;min-width:0;padding:9px;border:1px solid #d9d0df;border-radius:7px;background:white;color:#3c3543;margin:5px 0 10px}.cloud-notice .cloud-consent{display:flex;align-items:flex-start;gap:8px;margin-top:9px;line-height:1.4}.cloud-consent input{flex:none;margin-top:3px}
+
+/* Silent, in-view product demonstrations with a discreet accessible control. */
+.video-frame{isolation:isolate;overflow:hidden}
+.video-frame video{display:block}
+.video-toggle{position:absolute;z-index:1;right:12px;bottom:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(45,35,54,.74);color:#fff;box-shadow:0 3px 12px rgba(35,24,43,.2);backdrop-filter:blur(8px);transition:background .2s ease,transform .2s ease}
+.video-toggle:hover{background:#34263f;transform:scale(1.06)}
+.video-toggle:focus-visible{outline:3px solid white;outline-offset:2px}
+.video-toggle svg{pointer-events:none}
+.video-unavailable{position:absolute;right:12px;bottom:12px;padding:6px 10px;border-radius:8px;background:#34263f;color:#fff;font-size:.8rem}
+@media (prefers-reduced-motion:reduce){.video-toggle{transition:none}.video-toggle:hover{transform:none}}
