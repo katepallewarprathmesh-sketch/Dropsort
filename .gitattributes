@@ -1,0 +1,2 @@
+# PDF test fixtures are binary artifacts even when their contents are ASCII.
+tests/fixtures/*.pdf binary

@@ -55,7 +55,7 @@ async fn sample(State(app):State<App>)->Api<ResultCount>{let p=child_dir(&app.ro
 const SCAN_MAX_FILES:usize = 200;
 const SCAN_MAX_ENTRIES:usize = 5_000;
 const SCAN_MAX_DEPTH:usize = 8;
-#[derive(Serialize)] struct PreviewCount {count:usize, errors:Vec<String>, scanned:usize, skipped:usize, limited:bool, content_candidates:usize, content_read:usize, content_improved:usize, content_unread:usize}
+#[derive(Serialize)] struct PreviewCount {count:usize, errors:Vec<String>, scanned:usize, skipped:usize, limited:bool, content_candidates:usize, content_read:usize, content_improved:usize, content_unread:usize, content_truncated:usize}
 fn protected_dir(path:&Path)->bool {
     [".git", ".hg", ".svn", "package.json", "Cargo.toml", "pyproject.toml", "go.mod", "Podfile", "CMakeLists.txt"].iter().any(|marker| path.join(marker).exists())
 }
@@ -141,7 +141,7 @@ async fn preview(State(app):State<App>,Json(input):Json<Folder>)->Api<PreviewCou
         }
         if seen>=SCAN_MAX_ENTRIES || pending>=SCAN_MAX_FILES as i64 {limited=true;break}
     }
-    (PreviewCount{count,errors:vec![],scanned,skipped,limited,content_candidates:0,content_read:0,content_improved:0,content_unread:0},candidates)
+    (PreviewCount{count,errors:vec![],scanned,skipped,limited,content_candidates:0,content_read:0,content_improved:0,content_unread:0,content_truncated:0},candidates)
     }; // Release the journal lock before invoking external processes.
     result.content_candidates=candidates.len();
     let permits=Arc::new(tokio::sync::Semaphore::new(4));
@@ -154,15 +154,16 @@ async fn preview(State(app):State<App>,Json(input):Json<Folder>)->Api<PreviewCou
             let extracted=extract::read(&path).await.ok()?;
             if signature(&path).ok()!=Some((size,mtime)){return None}
             let name=extracted_invoice_suggestion(&path,&extracted.text);
-            Some((id,path,size,mtime,why,name))
+            Some((id,path,size,mtime,why,name,extracted.truncated))
         });
     }
     // A large image collection must not block folder selection indefinitely.
     let deadline=tokio::time::Instant::now()+std::time::Duration::from_secs(45);
     while !tasks.is_empty() {
         let finished=match tokio::time::timeout_at(deadline,tasks.join_next()).await {Ok(Some(v))=>v,_=>break};
-        if let Ok(Some((id,path,size,mtime,why,name)))=finished {
+        if let Ok(Some((id,path,size,mtime,why,name,truncated)))=finished {
             result.content_read+=1;
+            if truncated {result.content_truncated+=1;}
             if let Some(name)=name {
                 let db=app.db.lock().map_err(err)?;
                 // Never replace a manual edit, rule, dismissed item or a changed file.

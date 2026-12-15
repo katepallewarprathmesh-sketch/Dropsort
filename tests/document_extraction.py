@@ -1,5 +1,5 @@
 """Real-tool extraction test: python tests/document_extraction.py <engine binary>.
-Requires Poppler's pdftotext/pdftoppm and Tesseract English in PATH.
+Requires Poppler's pdfinfo/pdftotext/pdftoppm and Tesseract English in PATH.
 All files used here are synthetic fixtures.
 """
 from pathlib import Path
@@ -7,7 +7,7 @@ import json, os, shutil, socket, subprocess, sys, tempfile, time
 from urllib.request import Request, urlopen
 from urllib.error import URLError
 
-missing = [tool for tool in ('pdftotext', 'pdftoppm', 'tesseract') if not shutil.which(tool)]
+missing = [tool for tool in ('pdfinfo', 'pdftotext', 'pdftoppm', 'tesseract') if not shutil.which(tool)]
 if missing:
     message = 'OCR dependencies unavailable: ' + ', '.join(missing)
     if os.environ.get('DROPSORT_REQUIRE_OCR') == '1':
@@ -29,15 +29,15 @@ with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
             try:call('health');break
             except (URLError,ConnectionError):time.sleep(.1)
         folder=Path(temp)/'Downloads'
-        for name in ('invoice-text.pdf','invoice-scan.pdf','invoice-scan.png','ocr-invoice.pdf','ocr-invoice.png'):
+        for name in ('invoice-text.pdf','invoice-scan.pdf','invoice-scan.png','ocr-invoice.pdf','ocr-invoice.png','ocr-later-page.pdf','mixed-text-scan.pdf','eleven-text-pages.pdf'):
             shutil.copy(fixtures/name,folder/name)
         shutil.copy(fixtures/'ocr-invoice.png',folder/'rule-invoice.png')
         added=call('rule-add',{'name':'Keep in Travel','contains':'rule-invoice','extension':'png','category':'Travel'})
         assert added['count']==1,added
         scan=call('preview',{'folder':'Downloads'})
-        assert scan['count']==6,scan
-        assert scan['content_candidates']==5 and scan['content_read']==5,scan
-        assert scan['content_improved']==2 and scan['content_unread']==0,scan
+        assert scan['count']==9,scan
+        assert scan['content_candidates']==8 and scan['content_read']==8,scan
+        assert scan['content_improved']==4 and scan['content_unread']==0 and scan['content_truncated']==1,scan
         items=call('state')['proposals']
         rule_item=next(x for x in items if Path(x['src']).name=='rule-invoice.png')
         assert rule_item['category']=='Travel' and rule_item['name']=='rule-invoice.png' and rule_item['why']=='Rule: Keep in Travel',rule_item
@@ -48,6 +48,17 @@ with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
             assert 'ACME' in result['text'].upper() and '12500' in result['text'],result
             assert (folder/name).exists()
             print('PASS:',name,result['method'])
+        for name in ('ocr-later-page.pdf','mixed-text-scan.pdf'):
+            p=next(x for x in items if Path(x['src']).name==name)
+            result=call('extract',{'id':p['id']})
+            assert 'PDF text/OCR' in result['method'] and 'ACME STUDIO' in result['text'].upper(),result
+            assert p['category']=='Finance' and p['name']=='2026-11-03 - Acme Studio - INV-1042.pdf',p
+            if name=='mixed-text-scan.pdf': assert 'Cover letter' in result['text'],result
+            print('PASS: invoice on page two',name)
+        p=next(x for x in items if Path(x['src']).name=='eleven-text-pages.pdf')
+        result=call('extract',{'id':p['id']})
+        assert result['truncated'] and 'Synthetic page 10' in result['text'] and 'Synthetic page 11' not in result['text'],result
+        print('PASS: PDF page limit is reported')
         generated=[]
         for name in ('ocr-invoice.pdf','ocr-invoice.png'):
             p=next(x for x in items if Path(x['src']).name==name)
