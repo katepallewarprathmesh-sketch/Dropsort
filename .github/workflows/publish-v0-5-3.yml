@@ -1,0 +1,66 @@
+name: Publish verified v0.5.3 preview
+on:
+  push:
+    branches: [publish-v0.5.3]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the immutable release tag
+        uses: actions/checkout@v6
+        with:
+          ref: v0.5.3
+          fetch-depth: 0
+      - name: Verify the exact tested commit and all platform jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=d28437d7f889f99b4ce19726dbffdb28623ccc3a
+          test "$(git rev-parse HEAD)" = "$expected"
+          test "$(git rev-parse 'refs/tags/v0.5.3^{commit}')" = "$expected"
+          gh api repos/${{ github.repository }}/actions/runs/49569243615 > /tmp/run.json
+          gh api 'repos/${{ github.repository }}/actions/runs/49569243615/jobs?per_page=100' > /tmp/jobs.json
+          python3 - <<'PY'
+          import json
+          run = json.load(open('/tmp/run.json'))
+          assert run['head_sha'] == 'd28437d7f889f99b4ce19726dbffdb28623ccc3a'
+          assert run['event'] == 'push' and run['head_branch'] == 'fix-folder-scanning'
+          assert run['path'] == '.github/workflows/desktop.yml'
+          assert run['status'] == 'completed' and run['conclusion'] == 'success'
+          jobs = json.load(open('/tmp/jobs.json'))['jobs']
+          for prefix in ('desktop (ubuntu-22.04,', 'desktop (windows-latest,', 'desktop (macos-latest,', 'desktop (macos-15-intel,'):
+              matches = [j for j in jobs if j['name'].startswith(prefix)]
+              assert len(matches) == 1 and matches[0]['conclusion'] == 'success', prefix
+          linux = next(j for j in jobs if j['name'].startswith('desktop (ubuntu-22.04,'))
+          for step in ('Test real file operations (Linux)', 'Test OCR dependency gate (Linux)', 'Test real OCR and PDF extraction (Linux)', 'Test one-click desktop interface with a mocked native bridge (Linux)'):
+              matches = [s for s in linux['steps'] if s['name'] == step]
+              assert len(matches) == 1 and matches[0]['conclusion'] == 'success', step
+          print('Verified exact tag, successful four-platform run and required Linux integration steps.')
+          PY
+      - name: Download the verified installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 49569243615 --repo "${{ github.repository }}" --pattern 'dropsort-*' --dir artifacts
+      - name: Test release staging and validate installers
+        run: |
+          python3 -m unittest discover -s tests -p test_release_staging.py -v
+          python3 scripts/stage-release.py artifacts release-assets v0.5.3
+      - name: Publish the preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.5.3 >/dev/null 2>&1; then
+            echo 'A release already exists; refusing to overwrite it.'
+            exit 1
+          fi
+          notes='DropSort desktop preview: select a folder, then explicitly click Organize; you can optionally review or change suggestions and undo supported batches. PDF and image text extraction requires separately installed Poppler and Tesseract tools, which are not bundled. Sorting uses local rules, not a no-setup cloud AI service; unsupported files can be skipped and unread files may receive filename-based suggestions. Use copies when evaluating. Installers are unsigned and macOS is not notarized, so operating systems may display security prompts. Some planned capabilities are not yet available.'
+          gh release create v0.5.3 --verify-tag --draft --title 'DropSort v0.5.3' --notes "$notes"
+          gh release upload v0.5.3 release-assets/*
+          gh release edit v0.5.3 --draft=false --latest
