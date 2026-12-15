@@ -52,7 +52,10 @@ jobs:
         run: python3 tests/integration.py target/debug/dropsort-engine
       - name: Test OCR dependency gate (Linux)
         if: runner.os == 'Linux'
-        run: python3 -m unittest discover -s tests -p test_ocr_test_gate.py -v
+        run: |
+          python3 -m unittest discover -s tests -p test_ocr_test_gate.py -v
+          python3 tests/ocr_missing_tools.py target/debug/dropsort-engine
+          python3 tests/ocr_edit_race.py target/debug/dropsort-engine
       - name: Test real OCR and PDF extraction (Linux)
         if: runner.os == 'Linux'
         env:

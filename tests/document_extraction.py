@@ -29,9 +29,18 @@ with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
             try:call('health');break
             except (URLError,ConnectionError):time.sleep(.1)
         folder=Path(temp)/'Downloads'
-        for name in ('invoice-text.pdf','invoice-scan.pdf','invoice-scan.png'):shutil.copy(fixtures/name,folder/name)
-        assert call('preview',{'folder':'Downloads'})['count']==3
+        for name in ('invoice-text.pdf','invoice-scan.pdf','invoice-scan.png','ocr-invoice.pdf','ocr-invoice.png'):
+            shutil.copy(fixtures/name,folder/name)
+        shutil.copy(fixtures/'ocr-invoice.png',folder/'rule-invoice.png')
+        added=call('rule-add',{'name':'Keep in Travel','contains':'rule-invoice','extension':'png','category':'Travel'})
+        assert added['count']==1,added
+        scan=call('preview',{'folder':'Downloads'})
+        assert scan['count']==6,scan
+        assert scan['content_candidates']==5 and scan['content_read']==5,scan
+        assert scan['content_improved']==2 and scan['content_unread']==0,scan
         items=call('state')['proposals']
+        rule_item=next(x for x in items if Path(x['src']).name=='rule-invoice.png')
+        assert rule_item['category']=='Travel' and rule_item['name']=='rule-invoice.png' and rule_item['why']=='Rule: Keep in Travel',rule_item
         for name,method in [('invoice-text.pdf','PDF text layer'),('invoice-scan.pdf','OCR of PDF page 1'),('invoice-scan.png','Image OCR')]:
             p=next(x for x in items if Path(x['src']).name==name)
             result=call('extract',{'id':p['id']})
@@ -39,6 +48,25 @@ with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
             assert 'ACME' in result['text'].upper() and '12500' in result['text'],result
             assert (folder/name).exists()
             print('PASS:',name,result['method'])
+        generated=[]
+        for name in ('ocr-invoice.pdf','ocr-invoice.png'):
+            p=next(x for x in items if Path(x['src']).name==name)
+            assert p['category']=='Finance' and p['name']==f'2026-11-03 - Acme Studio - INV-1042.{name.rsplit(".",1)[1]}',p
+            assert p['why']=='Invoice details from extracted text',p
+            assert (folder/name).exists(),'Preview must not move files'
+            generated.append(p['id'])
+        result=call('apply',{'ids':generated})
+        assert result['count']==2 and not result['errors'],result
+        for name in ('ocr-invoice.pdf','ocr-invoice.png'):
+            ext=name.rsplit('.',1)[1]
+            assert not (folder/name).exists()
+            assert (Path(temp)/'Sorted'/'Finance'/f'2026-11-03 - Acme Studio - INV-1042.{ext}').is_file()
+        state=call('state');batch=next(x['batch'] for x in state['operations'] if x['status']=='done')
+        result=call('undo',{'batch':batch})
+        assert result['count']==2 and not result['errors'],result
+        for name in ('ocr-invoice.pdf','ocr-invoice.png'):
+            assert (folder/name).is_file()
+        print('PASS: OCR invoice preview, sort, generated filename and batch undo')
     finally:
         proc.terminate()
         try:proc.wait(timeout=5)

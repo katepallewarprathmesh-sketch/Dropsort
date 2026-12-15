@@ -59,10 +59,12 @@ export default function Organizer({desktopMode=false}:{desktopMode?:boolean}={})
       }catch(e){setMessage(`Folder selected, but the scan could not finish: ${e instanceof Error?e.message:String(e)}. Use More options → Scan again.`);}
     }catch(e){setMessage(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
   }
-  function scanMessage(result:{count:number;scanned?:number;skipped?:number;limited?:boolean},pending:number){
+  function scanMessage(result:{count:number;scanned?:number;skipped?:number;limited?:boolean;content_improved?:number;content_unread?:number},pending:number){
     const skipped=result.skipped?` ${result.skipped} protected, hidden, unrecognized, inaccessible or temporary item(s) skipped.`:'';
     const limited=result.limited?' Scan limit reached; review or dismiss files before scanning again.':'';
-    return pending?`${pending} file${pending===1?'':'s'} ready for review, including subfolders.${skipped}${limited}`:`No eligible files found in this folder or its subfolders.${skipped}${limited}`;
+    const improved=result.content_improved?` Read invoice details in ${result.content_improved} PDF or image file(s).`:'';
+    const unread=result.content_unread?` Could not read text in ${result.content_unread} PDF or image file(s); their suggestions use filenames or file types. OCR tools may be missing, the files may contain no readable text, or the scan time limit was reached.`:'';
+    return pending?`${pending} file${pending===1?'':'s'} ready for review, including subfolders.${skipped}${limited}${improved}${unread}`:`No eligible files found in this folder or its subfolders.${skipped}${limited}${unread}`;
   }
   async function previewFolder(){
     setBusy(true);setMessage('');

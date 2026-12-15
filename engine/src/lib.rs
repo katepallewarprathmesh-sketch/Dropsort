@@ -55,7 +55,7 @@ async fn sample(State(app):State<App>)->Api<ResultCount>{let p=child_dir(&app.ro
 const SCAN_MAX_FILES:usize = 200;
 const SCAN_MAX_ENTRIES:usize = 5_000;
 const SCAN_MAX_DEPTH:usize = 8;
-#[derive(Serialize)] struct PreviewCount {count:usize, errors:Vec<String>, scanned:usize, skipped:usize, limited:bool}
+#[derive(Serialize)] struct PreviewCount {count:usize, errors:Vec<String>, scanned:usize, skipped:usize, limited:bool, content_candidates:usize, content_read:usize, content_improved:usize, content_unread:usize}
 fn protected_dir(path:&Path)->bool {
     [".git", ".hg", ".svn", "package.json", "Cargo.toml", "pyproject.toml", "go.mod", "Podfile", "CMakeLists.txt"].iter().any(|marker| path.join(marker).exists())
 }
@@ -71,11 +71,32 @@ fn hidden_or_system(metadata:&fs::Metadata)->bool {
     #[cfg(windows)] { use std::os::windows::fs::MetadataExt; return metadata.file_attributes() & (0x6 | 0x1000 | 0x400000) != 0; }
     #[cfg(not(windows))] { let _=metadata; false }
 }
+// A deliberately narrow, local rule: only generate a name when an invoice
+// explicitly states a vendor and a date or number. This is not an AI model.
+fn extracted_invoice_suggestion(path:&Path,text:&str)->Option<String>{
+    if !Regex::new(r"(?i)\b(?:tax\s+)?invoice\b").ok()?.is_match(text){return None}
+    let get=|pat:&str| -> Option<String>{Regex::new(pat).ok()?.captures(text)?.get(1).map(|v|v.as_str().trim().to_string())};
+    let vendor=get(r"(?im)^\s*(?:vendor|from|supplier)\s*:\s*([^\r\n]{2,70}?)\s*$")?;
+    let date=get(r"(?i)(?:invoice date|dated|date|issued)\s*[:#-]?\s*(20\d{2}[-/]\d{1,2}[-/]\d{1,2})");
+    let number=get(r"(?i)\b(?:invoice\s*(?:no\.?|number|#)|inv\s*(?:no\.?|#))\s*[:#-]?\s*([a-z0-9][a-z0-9/\-]{2,24})");
+    if date.is_none() && number.is_none(){return None}
+    let mut parts=Vec::new();if let Some(d)=date{parts.push(d.replace('/',"-"))}parts.push(vendor);if let Some(n)=number{parts.push(n)}
+    let extension=path.extension()?.to_str()?;
+    let name=format!("{}.{}",component(&parts.join(" - ")),extension);
+    validate_edit(&name,"Finance",path).ok()?;Some(name)
+}
+fn should_read_for_invoice(path:&Path,why:&str)->bool {
+    let ext=path.extension().and_then(|x|x.to_str()).unwrap_or("").to_ascii_lowercase();
+    ["pdf","png","jpg","jpeg","tif","tiff","bmp"].contains(&ext.as_str()) &&
+        ["Document file","Image file","Invoice or receipt terms"].contains(&why)
+}
 async fn preview(State(app):State<App>,Json(input):Json<Folder>)->Api<PreviewCount>{
     let dir=source_dir(&app,&input.folder).map_err(err)?;
     if dir.parent().is_none(){return Err(err("Choose a folder within the drive rather than the entire drive."))}
     if dir.starts_with(app.root.join("Sorted")){return Err(err("Choose a source folder outside Sorted."))}
+    let (mut result, candidates)={
     let db=app.db.lock().map_err(err)?;
+    let mut candidates=Vec::new();
     let mut count=0usize;let mut scanned=0usize;let mut skipped=0usize;let mut seen=0usize;let mut limited=false;
     let mut pending:i64=db.query_row("SELECT COUNT(*) FROM proposals WHERE status='pending'",[],|r|r.get(0)).map_err(err)?;
     let mut dirs=std::collections::VecDeque::from([(dir.clone(),0usize)]);
@@ -98,18 +119,63 @@ async fn preview(State(app):State<App>,Json(input):Json<Folder>)->Api<PreviewCou
             if !metadata.is_file()||name.starts_with('.')||private_journal(&app,&path){skipped+=1;continue}
             let low=name.to_lowercase();if low.starts_with("~$")||[".crdownload",".part",".tmp",".partial",".download"].iter().any(|x|low.ends_with(x)){skipped+=1;continue}
             let (size,mtime)=match signature(&path){Ok(v)=>v,Err(_)=>{skipped+=1;continue}};scanned+=1;
-            let previous:Option<(String,i64,i64)>=db.query_row("SELECT id,size,mtime FROM proposals WHERE src=?1 AND status='pending'",params![path.to_string_lossy().to_string()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).ok();
-            if let Some((id,old_size,old_mtime))=previous{if (old_size,old_mtime)==(size,mtime){continue}db.execute("UPDATE proposals SET status='stale' WHERE id=?1",params![id]).map_err(err)?;pending-=1;}
+            let previous:Option<(String,i64,i64,String)>=db.query_row("SELECT id,size,mtime,why FROM proposals WHERE src=?1 AND status='pending'",params![path.to_string_lossy().to_string()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).ok();
+            if let Some((id,old_size,old_mtime,why))=previous{
+                if (old_size,old_mtime)==(size,mtime){
+                    // A rescan can retry text extraction after tools are installed.
+                    if should_read_for_invoice(&path,&why){candidates.push((id,path,size,mtime,why));}
+                    continue
+                }
+                db.execute("UPDATE proposals SET status='stale' WHERE id=?1",params![id]).map_err(err)?;pending-=1;
+            }
             let(category,newname,why)=rules::suggest_for(&db,&path).map_err(err)?;
             // Do not automatically queue an unrecognized file just because the
             // default classifier calls it Other. Explicit user rules still apply.
             if category=="Other" && why=="File type" {skipped+=1;continue}
             let dst=app.root.join("Sorted").join(&category).join(&newname);let now=Utc::now().to_rfc3339();
-            db.execute("INSERT INTO proposals(id,src,dst,name,category,why,size,mtime,status,created) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'pending',?9)",params![Uuid::new_v4().to_string(),path.to_string_lossy().to_string(),dst.to_string_lossy().to_string(),newname,category,why,size,mtime,now]).map_err(err)?;count+=1;pending+=1;
+            let id=Uuid::new_v4().to_string();
+            db.execute("INSERT INTO proposals(id,src,dst,name,category,why,size,mtime,status,created) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'pending',?9)",params![id,path.to_string_lossy().to_string(),dst.to_string_lossy().to_string(),newname,category,why,size,mtime,now]).map_err(err)?;
+            // Respect saved rules and screenshots; only enrich default proposals.
+            if should_read_for_invoice(&path,&why){candidates.push((id,path,size,mtime,why));}
+            count+=1;pending+=1;
         }
         if seen>=SCAN_MAX_ENTRIES || pending>=SCAN_MAX_FILES as i64 {limited=true;break}
     }
-    Ok(Json(PreviewCount{count,errors:vec![],scanned,skipped,limited}))
+    (PreviewCount{count,errors:vec![],scanned,skipped,limited,content_candidates:0,content_read:0,content_improved:0,content_unread:0},candidates)
+    }; // Release the journal lock before invoking external processes.
+    result.content_candidates=candidates.len();
+    let permits=Arc::new(tokio::sync::Semaphore::new(4));
+    let mut tasks=tokio::task::JoinSet::new();
+    for (id,path,size,mtime,why) in candidates {
+        let permits=permits.clone();let root=app.root.clone();
+        tasks.spawn(async move {
+            let _permit=permits.acquire_owned().await.ok()?;
+            if !path.canonicalize().map(|p|p.starts_with(&root)).unwrap_or(false)||signature(&path).ok()!=Some((size,mtime)){return None}
+            let extracted=extract::read(&path).await.ok()?;
+            if signature(&path).ok()!=Some((size,mtime)){return None}
+            let name=extracted_invoice_suggestion(&path,&extracted.text);
+            Some((id,path,size,mtime,why,name))
+        });
+    }
+    // A large image collection must not block folder selection indefinitely.
+    let deadline=tokio::time::Instant::now()+std::time::Duration::from_secs(45);
+    while !tasks.is_empty() {
+        let finished=match tokio::time::timeout_at(deadline,tasks.join_next()).await {Ok(Some(v))=>v,_=>break};
+        if let Ok(Some((id,path,size,mtime,why,name)))=finished {
+            result.content_read+=1;
+            if let Some(name)=name {
+                let db=app.db.lock().map_err(err)?;
+                // Never replace a manual edit, rule, dismissed item or a changed file.
+                if signature(&path).ok()==Some((size,mtime)) {
+                    let dst=app.root.join("Sorted").join("Finance").join(&name);
+                    result.content_improved+=db.execute("UPDATE proposals SET name=?1,category='Finance',dst=?2,why='Invoice details from extracted text' WHERE id=?3 AND status='pending' AND why=?4 AND size=?5 AND mtime=?6",params![name,dst.to_string_lossy().to_string(),id,why,size,mtime]).map_err(err)?;
+                }
+            }
+        }
+    }
+    tasks.abort_all();
+    result.content_unread=result.content_candidates-result.content_read;
+    Ok(Json(result))
 }
 async fn selected_source(app:&App,id:&str)->Result<(PathBuf,i64,i64),String>{
     let db=app.db.lock().map_err(|e|e.to_string())?;
