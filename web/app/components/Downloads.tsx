@@ -20,6 +20,6 @@ export default function DownloadSection({downloads}:{downloads:Downloads}){
       const installers=downloads.installers.filter(item=>item.platform===(id as Platform));
       return <article className="download-card" key={id}><div className="download-card-head"><div className="download-icon"><Icon size={23}/></div><div><h3>{name}</h3><p>{description}</p></div></div><div className="download-options">{installers.length ? installers.map(item=><a className="download-link" key={item.url} href={item.url} aria-label={`Download DropSort for ${name}, ${installerLabel(item)}${item.size?`, ${sizeText(item.size)}`:''}`}><span className="download-link-icon"><ArrowDown size={18}/></span><span className="download-link-copy"><strong>Download for {name}</strong><small>{installerLabel(item)}{item.size?` · ${sizeText(item.size)}`:''}</small></span><span className="download-arrow" aria-hidden="true">↗</span></a>) : <span className="download-pending">{downloads.status==='unknown'?'Check again soon':'In preparation'}</span>}</div></article>;
     })}</div>
-    {downloads.status==='available'&&downloads.version&&<p className="release-note">Latest release: {downloads.version}</p>}
+    {downloads.status==='available'&&downloads.version&&<p className="release-note">Latest release: {downloads.version}. Preview installers are unsigned; macOS is not notarized. Use copies or backups when evaluating. PDF and image text extraction may require separately installed Poppler and Tesseract.</p>}
   </section>;
 }
