@@ -10,7 +10,7 @@ binary=str(Path(sys.argv[1]).resolve())
 with tempfile.TemporaryDirectory(prefix='dropsort-ocr-race-') as temp:
     root=Path(temp); tools=root/'tools'; tools.mkdir(); signal=root/'ocr-started'
     fake=tools/'tesseract'
-    fake.write_text("#!/bin/sh\n: > \"$DROPSORT_OCR_SIGNAL\"\n/bin/sleep 2\nprintf 'TAX INVOICE\\nVendor: Acme Studio\\nInvoice date: 2026-11-03\\nInvoice No: INV-1042\\n'\n")
+    fake.write_text("#!/bin/sh\n: > \"$DROPSORT_OCR_SIGNAL\"\n/bin/sleep 2\n[ \"$OMP_THREAD_LIMIT\" = 1 ] || exit 22\nprintf 'TAX INVOICE\\nVendor: Acme Studio\\nInvoice date: 2026-11-03\\nInvoice No: INV-1042\\n'\n")
     fake.chmod(0o755)
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0)); port=sock.getsockname()[1]

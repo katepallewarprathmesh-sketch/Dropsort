@@ -12,9 +12,14 @@ const MAX_IMAGE: usize = 12_000_000;
 pub struct Extracted { pub text: String, pub method: String, pub truncated: bool }
 
 async fn command(program: &str, args: &[&str], input: Option<Vec<u8>>, limit: usize) -> Result<Vec<u8>,String> {
-    let mut proc=Command::new(program).args(args).stdin(if input.is_some(){Stdio::piped()}else{Stdio::null()})
-        .stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true).spawn()
-        .map_err(|_|format!("Install {program} and ensure it is available in PATH."))?;
+    let mut cmd=Command::new(program);
+    cmd.args(args).stdin(if input.is_some(){Stdio::piped()}else{Stdio::null()})
+        .stdout(Stdio::piped()).stderr(Stdio::null()).kill_on_drop(true);
+    // Up to four files can be scanned concurrently. Without a per-process
+    // limit, Tesseract's OpenMP workers can multiply across those scans and
+    // exhaust CPU/thread quotas on small machines and shared CI runners.
+    if program=="tesseract" {cmd.env("OMP_THREAD_LIMIT","1");}
+    let mut proc=cmd.spawn().map_err(|_|format!("Install {program} and ensure it is available in PATH."))?;
     let output=proc.stdout.take().ok_or("Could not read the extraction output.")?;
     if let Some(bytes)=input {
         let mut stdin=proc.stdin.take().ok_or("Could not prepare OCR.")?;

@@ -5,7 +5,7 @@ All files used here are synthetic fixtures.
 from pathlib import Path
 import json, os, shutil, socket, subprocess, sys, tempfile, time
 from urllib.request import Request, urlopen
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 missing = [tool for tool in ('pdfinfo', 'pdftotext', 'pdftoppm', 'tesseract') if not shutil.which(tool)]
 if missing:
@@ -23,7 +23,9 @@ with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
     proc=subprocess.Popen([binary],env={**os.environ,'DROPSORT_ROOT':temp,'DROPSORT_ENGINE_ADDR':f'127.0.0.1:{port}'},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     def call(path,body=None):
         data=json.dumps(body).encode() if body is not None else None
-        with urlopen(Request(f'http://127.0.0.1:{port}/api/{path}',data=data,headers={'Content-Type':'application/json'}),timeout=45) as response:return json.load(response)
+        # The engine allows up to 60 seconds for extraction and up to 45 for
+        # a scan, so the client timeout must not expire first under load.
+        with urlopen(Request(f'http://127.0.0.1:{port}/api/{path}',data=data,headers={'Content-Type':'application/json'}),timeout=75) as response:return json.load(response)
     try:
         for _ in range(100):
             try:call('health');break
@@ -36,6 +38,18 @@ with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
         assert added['count']==1,added
         scan=call('preview',{'folder':'Downloads'})
         assert scan['count']==9,scan
+        if scan['content_candidates']!=8 or scan['content_read']!=8:
+            # Synthetic fixtures only: report which extraction fails without
+            # concealing the original aggregate failure or relaxing the test.
+            print('Unexpected scan result:',scan,flush=True)
+            for item in call('state')['proposals']:
+                name=Path(item['src']).name
+                if name=='rule-invoice.png':continue
+                try:
+                    detail=call('extract',{'id':item['id']})
+                    print('Diagnostic:',name,'read',detail['method'],flush=True)
+                except HTTPError as exc:
+                    print('Diagnostic:',name,'failed',exc.read().decode(errors='replace'),flush=True)
         assert scan['content_candidates']==8 and scan['content_read']==8,scan
         assert scan['content_improved']==4 and scan['content_unread']==0 and scan['content_truncated']==1,scan
         items=call('state')['proposals']
