@@ -1,0 +1,4 @@
+# Normalize earlier project-generated commit identities in Git author reports.
+# This does not change the original commit objects or GitHub account attribution.
+katepallewarprathmesh-sketch <katepallewarprathmesh@gmail.com> <dropsort-automation@users.noreply.github.com>
+katepallewarprathmesh-sketch <katepallewarprathmesh@gmail.com> <noreply@dropsort.local>

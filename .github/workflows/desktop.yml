@@ -2,7 +2,7 @@ name: Desktop installer builds
 on:
   workflow_dispatch:
   push:
-    branches: [desktop-installers, watch-folders, rules-safety, search-rules, cloud-gemini, gemini-key-fix, sharp-demo-videos]
+    branches: [desktop-installers, watch-folders, rules-safety, search-rules, cloud-gemini, gemini-key-fix, sharp-demo-videos, fix-folder-scanning]
     tags: ["v*"]
 permissions:
   contents: read
@@ -41,12 +41,60 @@ jobs:
           targets: ${{ matrix.target }}
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libfuse2 xvfb xauth
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libfuse2 xvfb xauth poppler-utils tesseract-ocr tesseract-ocr-eng
       - name: Test the file engine
         run: cargo test --workspace --locked
+      - name: Build engine for end-to-end tests (Linux)
+        if: runner.os == 'Linux'
+        run: cargo build --locked -p dropsort-engine
+      - name: Test real file operations (Linux)
+        if: runner.os == 'Linux'
+        run: python3 tests/integration.py target/debug/dropsort-engine
+      - name: Test OCR dependency gate (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m unittest discover -s tests -p test_ocr_test_gate.py -v
+          python3 tests/ocr_missing_tools.py target/debug/dropsort-engine
+          python3 tests/ocr_edit_race.py target/debug/dropsort-engine
+      - name: Test real OCR and PDF extraction (Linux)
+        if: runner.os == 'Linux'
+        env:
+          DROPSORT_REQUIRE_OCR: '1'
+        shell: bash
+        run: |
+          set +e
+          python3 -u tests/document_extraction.py target/debug/dropsort-engine 2>&1 | tee /tmp/dropsort-ocr-test.log
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" -ne 0 ]; then
+            python3 -c 'from pathlib import Path; text=Path("/tmp/dropsort-ocr-test.log").read_text(errors="replace")[-8000:]; text=text.replace("%","%25").replace("\r","%0D").replace("\n","%0A"); print("::error title=OCR integration test failed::"+text)'
+          fi
+          exit "$result"
       - name: Install desktop frontend dependencies
         run: npm ci
         working-directory: desktop
+      - name: Set up Python for desktop UI smoke tests (Linux)
+        if: runner.os == 'Linux'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install UI test browser (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps chromium
+      - name: Test one-click desktop interface with a mocked native bridge (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd desktop
+          npm run prepare-ui
+          npx vite --host 127.0.0.1 --port 5173 --strictPort > /tmp/dropsort-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          python -c 'import time,urllib.request; exec("for _ in range(60):\n try:\n  urllib.request.urlopen(\"http://127.0.0.1:5173/\", timeout=2); break\n except OSError: time.sleep(1)\nelse: raise SystemExit(\"Desktop test server did not start\")")'
+          python tests/folder_scan_ui.py http://127.0.0.1:5173/
       - name: Build native installer
         run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} -- --locked
         working-directory: desktop

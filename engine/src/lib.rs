@@ -50,7 +50,134 @@ fn suggest(p:&Path)->(String,String,String){let original=p.file_name().and_then(
 fn state_data(app:&App)->Result<Dashboard,String>{let db=app.db.lock().map_err(|e|e.to_string())?;let mut q=db.prepare("SELECT id,src,dst,name,category,why,size FROM proposals WHERE status='pending' ORDER BY created DESC").map_err(|e|e.to_string())?;let proposals=q.query_map([],|r|Ok(Proposal{id:r.get(0)?,src:r.get(1)?,dst:r.get(2)?,name:r.get(3)?,category:r.get(4)?,why:r.get(5)?,size:r.get(6)?})).map_err(|e|e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e|e.to_string())?;let mut q=db.prepare("SELECT id,batch,src,dst,status,created FROM operations ORDER BY created DESC LIMIT 100").map_err(|e|e.to_string())?;let operations=q.query_map([],|r|Ok(Operation{id:r.get(0)?,batch:r.get(1)?,src:r.get(2)?,dst:r.get(3)?,status:r.get(4)?,created:r.get(5)?})).map_err(|e|e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e|e.to_string())?;let rules=rules::list(&db)?;Ok(Dashboard{root:app.root.display().to_string(),folder:if app.allow_root {".".into()} else {"Downloads".into()},proposals,operations,rules})}
 async fn state(State(app):State<App>)->Api<Dashboard>{Ok(Json(state_data(&app).map_err(err)?))}
 async fn sample(State(app):State<App>)->Api<ResultCount>{let p=child_dir(&app.root,"Downloads").map_err(err)?;let samples=[("Invoice.txt","TAX INVOICE\nVendor: Acme Studio\nInvoice date: 2026-11-03\nInvoice No: INV-1042\nAmount due: INR 12,500.00\n"),("Project notes.txt","Notes for the next project.\n"),("Travel plans.txt","Flight ticket and hotel booking.\n")];let mut n=0;for (name,contents) in samples{if let Ok(mut f)=File::options().write(true).create_new(true).open(p.join(name)){f.write_all(contents.as_bytes()).map_err(err)?;n+=1}}Ok(Json(ResultCount{count:n,errors:vec![]}))}
-async fn preview(State(app):State<App>,Json(input):Json<Folder>)->Api<ResultCount>{let dir=source_dir(&app,&input.folder).map_err(err)?;if dir.starts_with(app.root.join("Sorted")){return Err(err("Choose a source folder outside Sorted."))}let db=app.db.lock().map_err(err)?;let mut count=0;for entry in fs::read_dir(dir).map_err(err)?{if count>=200{break}let entry=match entry{Ok(v)=>v,Err(_)=>continue};let path=entry.path();if private_journal(&app,&path){continue}let name=entry.file_name().to_string_lossy().to_lowercase();if name.starts_with("~$")||[".crdownload",".part",".tmp",".partial",".download"].iter().any(|x|name.ends_with(x)){continue}let (size,mtime)=match signature(&path){Ok(v)=>v,Err(_)=>continue};let previous:Option<(String,i64,i64)>=db.query_row("SELECT id,size,mtime FROM proposals WHERE src=?1 AND status='pending'",params![path.to_string_lossy().to_string()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).ok();if let Some((id,old_size,old_mtime))=previous{if (old_size,old_mtime)==(size,mtime){continue}db.execute("UPDATE proposals SET status='stale' WHERE id=?1",params![id]).map_err(err)?;}let(category,newname,why)=rules::suggest_for(&db,&path).map_err(err)?;let dst=app.root.join("Sorted").join(&category).join(&newname);let now=Utc::now().to_rfc3339();db.execute("INSERT INTO proposals(id,src,dst,name,category,why,size,mtime,status,created) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'pending',?9)",params![Uuid::new_v4().to_string(),path.to_string_lossy().to_string(),dst.to_string_lossy().to_string(),newname,category,why,size,mtime,now]).map_err(err)?;count+=1;}Ok(Json(ResultCount{count,errors:vec![]}))}
+// Keep scans bounded and avoid moving package managers' files, code projects or
+// the application's own output. Directory symlinks/reparse points are never followed.
+const SCAN_MAX_FILES:usize = 200;
+const SCAN_MAX_ENTRIES:usize = 5_000;
+const SCAN_MAX_DEPTH:usize = 8;
+#[derive(Serialize)] struct PreviewCount {count:usize, errors:Vec<String>, scanned:usize, skipped:usize, limited:bool, content_candidates:usize, content_read:usize, content_improved:usize, content_unread:usize, content_truncated:usize}
+fn protected_dir(path:&Path)->bool {
+    [".git", ".hg", ".svn", "package.json", "Cargo.toml", "pyproject.toml", "go.mod", "Podfile", "CMakeLists.txt"].iter().any(|marker| path.join(marker).exists())
+}
+fn excluded_dir(name:&str)->bool {
+    let n=name.to_ascii_lowercase();
+    name.starts_with('.') || ["sorted","node_modules","target","dist","build","vendor","__pycache__","system volume information","$recycle.bin","windows","program files","program files (x86)","programdata"].contains(&n.as_str()) || [".app",".bundle",".framework",".photoslibrary"].iter().any(|suffix| n.ends_with(suffix))
+}
+fn is_reparse(metadata:&fs::Metadata)->bool {
+    #[cfg(windows)] { use std::os::windows::fs::MetadataExt; return metadata.file_attributes() & 0x400 != 0; }
+    #[cfg(not(windows))] { metadata.file_type().is_symlink() }
+}
+fn hidden_or_system(metadata:&fs::Metadata)->bool {
+    #[cfg(windows)] { use std::os::windows::fs::MetadataExt; return metadata.file_attributes() & (0x6 | 0x1000 | 0x400000) != 0; }
+    #[cfg(not(windows))] { let _=metadata; false }
+}
+// A deliberately narrow, local rule: only generate a name when an invoice
+// explicitly states a vendor and a date or number. This is not an AI model.
+fn extracted_invoice_suggestion(path:&Path,text:&str)->Option<String>{
+    if !Regex::new(r"(?i)\b(?:tax\s+)?invoice\b").ok()?.is_match(text){return None}
+    let get=|pat:&str| -> Option<String>{Regex::new(pat).ok()?.captures(text)?.get(1).map(|v|v.as_str().trim().to_string())};
+    let vendor=get(r"(?im)^\s*(?:vendor|from|supplier)\s*:\s*([^\r\n]{2,70}?)\s*$")?;
+    let date=get(r"(?i)(?:invoice date|dated|date|issued)\s*[:#-]?\s*(20\d{2}[-/]\d{1,2}[-/]\d{1,2})");
+    let number=get(r"(?i)\b(?:invoice\s*(?:no\.?|number|#)|inv\s*(?:no\.?|#))\s*[:#-]?\s*([a-z0-9][a-z0-9/\-]{2,24})");
+    if date.is_none() && number.is_none(){return None}
+    let mut parts=Vec::new();if let Some(d)=date{parts.push(d.replace('/',"-"))}parts.push(vendor);if let Some(n)=number{parts.push(n)}
+    let extension=path.extension()?.to_str()?;
+    let name=format!("{}.{}",component(&parts.join(" - ")),extension);
+    validate_edit(&name,"Finance",path).ok()?;Some(name)
+}
+fn should_read_for_invoice(path:&Path,why:&str)->bool {
+    let ext=path.extension().and_then(|x|x.to_str()).unwrap_or("").to_ascii_lowercase();
+    ["pdf","png","jpg","jpeg","tif","tiff","bmp"].contains(&ext.as_str()) &&
+        ["Document file","Image file","Invoice or receipt terms"].contains(&why)
+}
+async fn preview(State(app):State<App>,Json(input):Json<Folder>)->Api<PreviewCount>{
+    let dir=source_dir(&app,&input.folder).map_err(err)?;
+    if dir.parent().is_none(){return Err(err("Choose a folder within the drive rather than the entire drive."))}
+    if dir.starts_with(app.root.join("Sorted")){return Err(err("Choose a source folder outside Sorted."))}
+    let (mut result, candidates)={
+    let db=app.db.lock().map_err(err)?;
+    let mut candidates=Vec::new();
+    let mut count=0usize;let mut scanned=0usize;let mut skipped=0usize;let mut seen=0usize;let mut limited=false;
+    let mut pending:i64=db.query_row("SELECT COUNT(*) FROM proposals WHERE status='pending'",[],|r|r.get(0)).map_err(err)?;
+    let mut dirs=std::collections::VecDeque::from([(dir.clone(),0usize)]);
+    while let Some((current,depth))=dirs.pop_front(){
+        let meta=match fs::symlink_metadata(&current){Ok(m)=>m,Err(_)=>{skipped+=1;continue}};
+        if !meta.is_dir()||is_reparse(&meta)||!current.canonicalize().map(|p|p.starts_with(&app.root)).unwrap_or(false){skipped+=1;continue}
+        if protected_dir(&current){skipped+=1;continue}
+        let entries=match fs::read_dir(&current){Ok(v)=>v,Err(e) if current==dir=>return Err(err(format!("Cannot read the chosen folder: {e}"))),Err(_)=>{skipped+=1;continue}};
+        for entry in entries {
+            if seen>=SCAN_MAX_ENTRIES || pending>=SCAN_MAX_FILES as i64 {limited=true;break}
+            seen+=1;let entry=match entry{Ok(v)=>v,Err(_)=>{skipped+=1;continue}};
+            let path=entry.path();let name=entry.file_name().to_string_lossy().to_string();
+            let metadata=match fs::symlink_metadata(&path){Ok(m)=>m,Err(_)=>{skipped+=1;continue}};
+            if is_reparse(&metadata)||hidden_or_system(&metadata){skipped+=1;continue}
+            if metadata.is_dir(){
+                if excluded_dir(&name){skipped+=1;continue}
+                if depth>=SCAN_MAX_DEPTH{skipped+=1;limited=true;continue}
+                dirs.push_back((path,depth+1));continue
+            }
+            if !metadata.is_file()||name.starts_with('.')||private_journal(&app,&path){skipped+=1;continue}
+            let low=name.to_lowercase();if low.starts_with("~$")||[".crdownload",".part",".tmp",".partial",".download"].iter().any(|x|low.ends_with(x)){skipped+=1;continue}
+            let (size,mtime)=match signature(&path){Ok(v)=>v,Err(_)=>{skipped+=1;continue}};scanned+=1;
+            let previous:Option<(String,i64,i64,String)>=db.query_row("SELECT id,size,mtime,why FROM proposals WHERE src=?1 AND status='pending'",params![path.to_string_lossy().to_string()],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).ok();
+            if let Some((id,old_size,old_mtime,why))=previous{
+                if (old_size,old_mtime)==(size,mtime){
+                    // A rescan can retry text extraction after tools are installed.
+                    if should_read_for_invoice(&path,&why){candidates.push((id,path,size,mtime,why));}
+                    continue
+                }
+                db.execute("UPDATE proposals SET status='stale' WHERE id=?1",params![id]).map_err(err)?;pending-=1;
+            }
+            let(category,newname,why)=rules::suggest_for(&db,&path).map_err(err)?;
+            // Do not automatically queue an unrecognized file just because the
+            // default classifier calls it Other. Explicit user rules still apply.
+            if category=="Other" && why=="File type" {skipped+=1;continue}
+            let dst=app.root.join("Sorted").join(&category).join(&newname);let now=Utc::now().to_rfc3339();
+            let id=Uuid::new_v4().to_string();
+            db.execute("INSERT INTO proposals(id,src,dst,name,category,why,size,mtime,status,created) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,'pending',?9)",params![id,path.to_string_lossy().to_string(),dst.to_string_lossy().to_string(),newname,category,why,size,mtime,now]).map_err(err)?;
+            // Respect saved rules and screenshots; only enrich default proposals.
+            if should_read_for_invoice(&path,&why){candidates.push((id,path,size,mtime,why));}
+            count+=1;pending+=1;
+        }
+        if seen>=SCAN_MAX_ENTRIES || pending>=SCAN_MAX_FILES as i64 {limited=true;break}
+    }
+    (PreviewCount{count,errors:vec![],scanned,skipped,limited,content_candidates:0,content_read:0,content_improved:0,content_unread:0,content_truncated:0},candidates)
+    }; // Release the journal lock before invoking external processes.
+    result.content_candidates=candidates.len();
+    let permits=Arc::new(tokio::sync::Semaphore::new(4));
+    let mut tasks=tokio::task::JoinSet::new();
+    for (id,path,size,mtime,why) in candidates {
+        let permits=permits.clone();let root=app.root.clone();
+        tasks.spawn(async move {
+            let _permit=permits.acquire_owned().await.ok()?;
+            if !path.canonicalize().map(|p|p.starts_with(&root)).unwrap_or(false)||signature(&path).ok()!=Some((size,mtime)){return None}
+            let extracted=extract::read(&path).await.ok()?;
+            if signature(&path).ok()!=Some((size,mtime)){return None}
+            let name=extracted_invoice_suggestion(&path,&extracted.text);
+            Some((id,path,size,mtime,why,name,extracted.truncated))
+        });
+    }
+    // A large image collection must not block folder selection indefinitely.
+    let deadline=tokio::time::Instant::now()+std::time::Duration::from_secs(45);
+    while !tasks.is_empty() {
+        let finished=match tokio::time::timeout_at(deadline,tasks.join_next()).await {Ok(Some(v))=>v,_=>break};
+        if let Ok(Some((id,path,size,mtime,why,name,truncated)))=finished {
+            result.content_read+=1;
+            if truncated {result.content_truncated+=1;}
+            if let Some(name)=name {
+                let db=app.db.lock().map_err(err)?;
+                // Never replace a manual edit, rule, dismissed item or a changed file.
+                if signature(&path).ok()==Some((size,mtime)) {
+                    let dst=app.root.join("Sorted").join("Finance").join(&name);
+                    result.content_improved+=db.execute("UPDATE proposals SET name=?1,category='Finance',dst=?2,why='Invoice details from extracted text' WHERE id=?3 AND status='pending' AND why=?4 AND size=?5 AND mtime=?6",params![name,dst.to_string_lossy().to_string(),id,why,size,mtime]).map_err(err)?;
+                }
+            }
+        }
+    }
+    tasks.abort_all();
+    result.content_unread=result.content_candidates-result.content_read;
+    Ok(Json(result))
+}
 async fn selected_source(app:&App,id:&str)->Result<(PathBuf,i64,i64),String>{
     let db=app.db.lock().map_err(|e|e.to_string())?;
     let (src,size,mtime)=db.query_row("SELECT src,size,mtime FROM proposals WHERE id=?1 AND status='pending'",params![id],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?))).map_err(|_|"Suggestion is no longer available.".to_string())?;
@@ -85,7 +212,7 @@ async fn edit_proposal(State(app):State<App>,Json(input):Json<EditProposal>)->Ap
     let src:String=db.query_row("SELECT src FROM proposals WHERE id=?1 AND status='pending'",params![input.id],|r|r.get(0)).map_err(|_|err("Suggestion is no longer available."))?;
     validate_edit(&input.name,&input.category,Path::new(&src)).map_err(err)?;
     let dst=app.root.join("Sorted").join(&input.category).join(&input.name);
-    let count=db.execute("UPDATE proposals SET name=?1,category=?2,dst=?3 WHERE id=?4 AND status='pending'",params![input.name,input.category,dst.to_string_lossy().to_string(),input.id]).map_err(err)?;
+    let count=db.execute("UPDATE proposals SET name=?1,category=?2,dst=?3,why='Manually edited' WHERE id=?4 AND status='pending'",params![input.name,input.category,dst.to_string_lossy().to_string(),input.id]).map_err(err)?;
     Ok(Json(ResultCount{count,errors:vec![]}))
 }
 async fn dismiss(State(app):State<App>,Json(input):Json<Selection>)->Api<ResultCount>{
@@ -118,7 +245,7 @@ async fn duplicates(State(app):State<App>,Json(input):Json<Folder>)->Api<Duplica
 }
 fn move_noreplace(src:&Path,dst:&Path,expected:&str)->Result<(),String>{fs::hard_link(src,dst).map_err(|e|format!("Couldn't move this file safely: {e}"))?;if digest(src)?!=expected||digest(dst)?!=expected{return Err("File changed during the move; both copies were kept.".into())}fs::remove_file(src).map_err(|e|format!("Both copies were kept: {e}"))?;Ok(())}
 fn available(p:PathBuf)->Result<PathBuf,String>{if !p.exists(){return Ok(p)}let stem=p.file_stem().and_then(|v|v.to_str()).unwrap_or("file");let ext=p.extension().and_then(|v|v.to_str());for i in 2..=999{let name=if let Some(e)=ext{format!("{stem} ({i}).{e}")}else{format!("{stem} ({i})")};let candidate=p.with_file_name(name);if !candidate.exists(){return Ok(candidate)}}Err("Choose a different file name.".into())}
-async fn apply(State(app):State<App>,Json(input):Json<Selection>)->Api<ResultCount>{if input.ids.len()>200{return Err(err("Choose up to 200 files."))}let batch=Uuid::new_v4().to_string();let db=app.db.lock().map_err(err)?;let mut count=0;let mut errors=vec![];for id in input.ids{let outcome=(||->Result<(),String>{let row=db.query_row("SELECT src,dst,size,mtime FROM proposals WHERE id=?1 AND status='pending'",params![id],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,i64>(2)?,r.get::<_,i64>(3)?))).map_err(|_|"Suggestion is no longer available.".to_string())?;let src=PathBuf::from(row.0);let dest=PathBuf::from(row.1);let canonical=src.canonicalize().map_err(|e|e.to_string())?;if !canonical.starts_with(&app.root)||signature(&src)?!=(row.2,row.3){return Err("File changed since the preview. Please preview again.".into())}let parent=dest.parent().ok_or("Choose a destination.")?;let sorted=app.root.join("Sorted");if !sorted.exists(){fs::create_dir(&sorted).map_err(|e|e.to_string())?}if fs::symlink_metadata(&sorted).map_err(|e|e.to_string())?.file_type().is_symlink(){return Err("Choose a destination without symbolic links.".into())}if parent.exists()&&fs::symlink_metadata(parent).map_err(|e|e.to_string())?.file_type().is_symlink(){return Err("Choose a destination without symbolic links.".into())}fs::create_dir_all(parent).map_err(|e|e.to_string())?;let canonical_parent=parent.canonicalize().map_err(|e|e.to_string())?;if !canonical_parent.starts_with(&app.root)||!canonical_parent.starts_with(app.root.join("Sorted")){return Err("Choose a destination inside the workspace.".into())}let target=available(canonical_parent.join(dest.file_name().ok_or("Invalid name")?))?;let target_name=target.file_name().and_then(|v|v.to_str()).ok_or("Invalid destination name.")?;let category=canonical_parent.file_name().and_then(|v|v.to_str()).ok_or("Invalid destination category.")?;validate_edit(target_name,category,&src)?;let hash=digest(&src)?;if signature(&src)?!=(row.2,row.3){return Err("File changed since preview.".into())}let op=Uuid::new_v4().to_string();db.execute("INSERT INTO operations(id,batch,src,dst,hash,status,created) VALUES(?1,?2,?3,?4,?5,'pending',?6)",params![op,batch,src.to_string_lossy().to_string(),target.to_string_lossy().to_string(),hash,Utc::now().to_rfc3339()]).map_err(|e|e.to_string())?;if let Err(e)=move_noreplace(&src,&target,&hash){db.execute("UPDATE operations SET status='failed' WHERE id=?1",params![op]).map_err(|e|e.to_string())?;return Err(e)}db.execute("UPDATE operations SET status='done' WHERE id=?1",params![op]).map_err(|e|e.to_string())?;db.execute("UPDATE proposals SET status='applied' WHERE id=?1",params![id]).map_err(|e|e.to_string())?;Ok(())})();match outcome{Ok(())=>count+=1,Err(e)=>errors.push(e)}}Ok(Json(ResultCount{count,errors}))}
+async fn apply(State(app):State<App>,Json(input):Json<Selection>)->Api<ResultCount>{if input.ids.len()>200{return Err(err("Choose up to 200 files."))}let batch=Uuid::new_v4().to_string();let db=app.db.lock().map_err(err)?;let mut count=0;let mut errors=vec![];for id in input.ids{let outcome=(||->Result<(),String>{let row=db.query_row("SELECT src,dst,size,mtime,category,why FROM proposals WHERE id=?1 AND status='pending'",params![id],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,i64>(2)?,r.get::<_,i64>(3)?,r.get::<_,String>(4)?,r.get::<_,String>(5)?))).map_err(|_|"Suggestion is no longer available.".to_string())?;if row.4=="Other" && row.5=="File type" {return Err("Unrecognized file was left in place.".into())}let src=PathBuf::from(row.0);let dest=PathBuf::from(row.1);let canonical=src.canonicalize().map_err(|e|e.to_string())?;if !canonical.starts_with(&app.root)||signature(&src)?!=(row.2,row.3){return Err("File changed since the preview. Please preview again.".into())}let parent=dest.parent().ok_or("Choose a destination.")?;let sorted=app.root.join("Sorted");if !sorted.exists(){fs::create_dir(&sorted).map_err(|e|e.to_string())?}if fs::symlink_metadata(&sorted).map_err(|e|e.to_string())?.file_type().is_symlink(){return Err("Choose a destination without symbolic links.".into())}if parent.exists()&&fs::symlink_metadata(parent).map_err(|e|e.to_string())?.file_type().is_symlink(){return Err("Choose a destination without symbolic links.".into())}fs::create_dir_all(parent).map_err(|e|e.to_string())?;let canonical_parent=parent.canonicalize().map_err(|e|e.to_string())?;if !canonical_parent.starts_with(&app.root)||!canonical_parent.starts_with(app.root.join("Sorted")){return Err("Choose a destination inside the workspace.".into())}let target=available(canonical_parent.join(dest.file_name().ok_or("Invalid name")?))?;let target_name=target.file_name().and_then(|v|v.to_str()).ok_or("Invalid destination name.")?;let category=canonical_parent.file_name().and_then(|v|v.to_str()).ok_or("Invalid destination category.")?;validate_edit(target_name,category,&src)?;let hash=digest(&src)?;if signature(&src)?!=(row.2,row.3){return Err("File changed since preview.".into())}let op=Uuid::new_v4().to_string();db.execute("INSERT INTO operations(id,batch,src,dst,hash,status,created) VALUES(?1,?2,?3,?4,?5,'pending',?6)",params![op,batch,src.to_string_lossy().to_string(),target.to_string_lossy().to_string(),hash,Utc::now().to_rfc3339()]).map_err(|e|e.to_string())?;if let Err(e)=move_noreplace(&src,&target,&hash){db.execute("UPDATE operations SET status='failed' WHERE id=?1",params![op]).map_err(|e|e.to_string())?;return Err(e)}db.execute("UPDATE operations SET status='done' WHERE id=?1",params![op]).map_err(|e|e.to_string())?;db.execute("UPDATE proposals SET status='applied' WHERE id=?1",params![id]).map_err(|e|e.to_string())?;Ok(())})();match outcome{Ok(())=>count+=1,Err(e)=>errors.push(e)}}Ok(Json(ResultCount{count,errors}))}
 async fn undo(State(app):State<App>,Json(input):Json<Batch>)->Api<ResultCount>{let db=app.db.lock().map_err(err)?;let ops={let mut q=db.prepare("SELECT id,src,dst,hash FROM operations WHERE batch=?1 AND status='done' ORDER BY rowid DESC").map_err(err)?;let out=q.query_map(params![input.batch],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?))).map_err(err)?.collect::<Result<Vec<_>,_>>().map_err(err)?;out};let mut count=0;let mut errors=vec![];for (id,src,dst,hash) in ops{let result=(||->Result<(),String>{let source=PathBuf::from(src);let destination=PathBuf::from(dst);let target_parent=source.parent().ok_or("Invalid source")?.canonicalize().map_err(|e|e.to_string())?;let current=destination.canonicalize().map_err(|e|e.to_string())?;if !target_parent.starts_with(&app.root)||!current.starts_with(app.root.join("Sorted"))||signature(&destination).is_err()||source.exists()||digest(&destination)?!=hash{return Err("The file or its original location has changed.".into())}db.execute("UPDATE operations SET status='undoing' WHERE id=?1",params![id]).map_err(|e|e.to_string())?;if let Err(e)=move_noreplace(&destination,&source,&hash){db.execute("UPDATE operations SET status='undo_failed' WHERE id=?1",params![id]).map_err(|e|e.to_string())?;return Err(e)}db.execute("UPDATE operations SET status='undone' WHERE id=?1",params![id]).map_err(|e|e.to_string())?;Ok(())})();match result{Ok(())=>count+=1,Err(e)=>errors.push(e)}}Ok(Json(ResultCount{count,errors}))}
 async fn rule_add(State(app):State<App>,Json(input):Json<rules::RuleInput>)->Api<ResultCount>{
     let db=app.db.lock().map_err(err)?;let count=rules::add(&db,input).map_err(err)?;Ok(Json(ResultCount{count,errors:vec![]}))
@@ -143,6 +270,9 @@ fn open_workspace_impl(base:&Path, database:&Path, allow_root:bool) -> Result<Ap
 if !allow_root {fs::create_dir_all(&base)?;}let root=PathBuf::from(base).canonicalize()?;if !allow_root {fs::create_dir_all(root.join("Downloads"))?;fs::create_dir_all(root.join("Sorted"))?;}let db_parent=database.parent().ok_or("Invalid journal path")?.canonicalize()?;let db_path=db_parent.join(database.file_name().ok_or("Invalid journal name")?);let db=Connection::open(&db_path)?;db.execute_batch("PRAGMA journal_mode=WAL;CREATE TABLE IF NOT EXISTS rules(id TEXT PRIMARY KEY,name TEXT NOT NULL,contains TEXT NOT NULL,extension TEXT NOT NULL,category TEXT NOT NULL);CREATE TABLE IF NOT EXISTS rule_order(rule_id TEXT PRIMARY KEY,priority INTEGER NOT NULL);INSERT OR IGNORE INTO rule_order(rule_id,priority) SELECT id,rowid FROM rules;CREATE TABLE IF NOT EXISTS proposals(id TEXT PRIMARY KEY,src TEXT NOT NULL,dst TEXT NOT NULL,name TEXT NOT NULL,category TEXT NOT NULL,why TEXT NOT NULL,size INTEGER NOT NULL,mtime INTEGER NOT NULL,status TEXT NOT NULL,created TEXT NOT NULL);CREATE TABLE IF NOT EXISTS operations(id TEXT PRIMARY KEY,batch TEXT NOT NULL,src TEXT NOT NULL,dst TEXT NOT NULL,hash TEXT NOT NULL,status TEXT NOT NULL,created TEXT NOT NULL);")?;{let mut q=db.prepare("SELECT id,src,dst,hash FROM operations WHERE status='pending'")?;let pending=q.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?)))?.collect::<Result<Vec<_>,_>>()?;for(id,src,dst,hash)in pending{let status=if !Path::new(&src).exists()&&Path::new(&dst).is_file()&&digest(Path::new(&dst)).ok().as_deref()==Some(&hash){"done"}else{"failed"};db.execute("UPDATE operations SET status=?1 WHERE id=?2",params![status,id])?;if status=="done"{db.execute("UPDATE proposals SET status='applied' WHERE src=?1 AND status='pending'",params![src])?;}}}
 {let mut q=db.prepare("SELECT id,src,dst,hash FROM operations WHERE status='undoing'")?;let pending=q.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?)))?.collect::<Result<Vec<_>,_>>()?;for(id,src,dst,hash)in pending{let status=if Path::new(&src).is_file()&&!Path::new(&dst).exists()&&digest(Path::new(&src)).ok().as_deref()==Some(&hash){"undone"}else if !Path::new(&src).exists()&&Path::new(&dst).is_file()&&digest(Path::new(&dst)).ok().as_deref()==Some(&hash){"done"}else{"undo_failed"};db.execute("UPDATE operations SET status=?1 WHERE id=?2",params![status,id])?;}}
 
+// Earlier builds may have left unclassified files pending. Fail closed for
+// the default one-click flow; this changes the queue only, never user files.
+db.execute("UPDATE proposals SET status='skipped' WHERE status='pending' AND category='Other' AND why='File type'",[])?;
 Ok(App {root, db:Arc::new(Mutex::new(db)), allow_root, db_path})
 }
 /// Construct the in-process API router without opening a network port.
