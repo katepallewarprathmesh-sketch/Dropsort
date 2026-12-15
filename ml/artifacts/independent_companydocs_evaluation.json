@@ -1,0 +1,4400 @@
+{
+  "description": "External-source, synthetic-only, nonrandom stress test. Expected classes use a coarse manual mapping; unknown is a test policy, not an objective label or a detector.",
+  "source": "https://huggingface.co/datasets/AyoubChLin/Company-document-dataset-v2",
+  "sample_sha256": "76220d8311772d3365d668885b9a5a6234d14fe7a4f8991d0b1ab2bcdcb5e4e1",
+  "model_sha256": "643e74a0afc979480044797902a688ca9708e550b3a8ad36a59850b519431883",
+  "scoring": "frozen binary classifier; empty text abstained; uncalibrated max probability >= 0.80 otherwise abstain",
+  "count": 455,
+  "supported": {
+    "count": 245,
+    "accepted": 124,
+    "abstained": 121,
+    "supported_correct": 200,
+    "supported_accepted_correct": 120,
+    "predictions": {
+      "Finance": 245
+    }
+  },
+  "out_of_scope": {
+    "count": 210,
+    "accepted": 69,
+    "abstained": 141,
+    "supported_correct": null,
+    "supported_accepted_correct": null,
+    "predictions": {
+      "Finance": 210
+    }
+  },
+  "supported_by_language": {
+    "en": {
+      "count": 19,
+      "accepted": 18,
+      "abstained": 1,
+      "supported_correct": 19,
+      "supported_accepted_correct": 18,
+      "predictions": {
+        "Finance": 19
+      }
+    },
+    "fr": {
+      "count": 226,
+      "accepted": 106,
+      "abstained": 120,
+      "supported_correct": 181,
+      "supported_accepted_correct": 102,
+      "predictions": {
+        "Finance": 226
+      }
+    }
+  },
+  "by_theme": {
+    "account_statement": {
+      "count": 50,
+      "accepted": 49,
+      "abstained": 1,
+      "supported_correct": 50,
+      "supported_accepted_correct": 49,
+      "predictions": {
+        "Finance": 50
+      }
+    },
+    "credit_note": {
+      "count": 50,
+      "accepted": 25,
+      "abstained": 25,
+      "supported_correct": 50,
+      "supported_accepted_correct": 25,
+      "predictions": {
+        "Finance": 50
+      }
+    },
+    "employment_certificate": {
+      "count": 45,
+      "accepted": 4,
+      "abstained": 41,
+      "supported_correct": 0,
+      "supported_accepted_correct": 0,
+      "predictions": {
+        "Finance": 45
+      }
+    },
+    "goods_received_note": {
+      "count": 50,
+      "accepted": 14,
+      "abstained": 36,
+      "supported_correct": null,
+      "supported_accepted_correct": null,
+      "predictions": {
+        "Finance": 50
+      }
+    },
+    "inventory_report": {
+      "count": 10,
+      "accepted": 4,
+      "abstained": 6,
+      "supported_correct": null,
+      "supported_accepted_correct": null,
+      "predictions": {
+        "Finance": 10
+      }
+    },
+    "invoice": {
+      "count": 50,
+      "accepted": 13,
+      "abstained": 37,
+      "supported_correct": 50,
+      "supported_accepted_correct": 13,
+      "predictions": {
+        "Finance": 50
+      }
+    },
+    "packing_slip": {
+      "count": 50,
+      "accepted": 4,
+      "abstained": 46,
+      "supported_correct": null,
+      "supported_accepted_correct": null,
+      "predictions": {
+        "Finance": 50
+      }
+    },
+    "purchase_order": {
+      "count": 50,
+      "accepted": 38,
+      "abstained": 12,
+      "supported_correct": null,
+      "supported_accepted_correct": null,
+      "predictions": {
+        "Finance": 50
+      }
+    },
+    "receipt": {
+      "count": 50,
+      "accepted": 33,
+      "abstained": 17,
+      "supported_correct": 50,
+      "supported_accepted_correct": 33,
+      "predictions": {
+        "Finance": 50
+      }
+    },
+    "shipping_order": {
+      "count": 50,
+      "accepted": 9,
+      "abstained": 41,
+      "supported_correct": null,
+      "supported_accepted_correct": null,
+      "predictions": {
+        "Finance": 50
+      }
+    }
+  },
+  "hand_authored_unknown_stress": {
+    "count": 24,
+    "accepted": 0,
+    "abstained": 24,
+    "cases": [
+      {
+        "id": "empty",
+        "prediction": "Finance",
+        "max_score": 0.750161,
+        "accepted": false
+      },
+      {
+        "id": "whitespace",
+        "prediction": "Finance",
+        "max_score": 0.750161,
+        "accepted": false
+      },
+      {
+        "id": "source_code",
+        "prediction": "Finance",
+        "max_score": 0.767353,
+        "accepted": false
+      },
+      {
+        "id": "random",
+        "prediction": "Finance",
+        "max_score": 0.756931,
+        "accepted": false
+      },
+      {
+        "id": "recipe",
+        "prediction": "Finance",
+        "max_score": 0.544201,
+        "accepted": false
+      },
+      {
+        "id": "study_notes",
+        "prediction": "Finance",
+        "max_score": 0.642869,
+        "accepted": false
+      },
+      {
+        "id": "meeting_notes",
+        "prediction": "Finance",
+        "max_score": 0.746884,
+        "accepted": false
+      },
+      {
+        "id": "travel_ticket",
+        "prediction": "Finance",
+        "max_score": 0.69606,
+        "accepted": false
+      },
+      {
+        "id": "hotel_itinerary",
+        "prediction": "Finance",
+        "max_score": 0.686375,
+        "accepted": false
+      },
+      {
+        "id": "weather",
+        "prediction": "Finance",
+        "max_score": 0.611845,
+        "accepted": false
+      },
+      {
+        "id": "shopping_list",
+        "prediction": "Finance",
+        "max_score": 0.703619,
+        "accepted": false
+      },
+      {
+        "id": "movie_subtitles",
+        "prediction": "Finance",
+        "max_score": 0.782875,
+        "accepted": false
+      },
+      {
+        "id": "log",
+        "prediction": "Finance",
+        "max_score": 0.751954,
+        "accepted": false
+      },
+      {
+        "id": "invoice_word_not_invoice",
+        "prediction": "Finance",
+        "max_score": 0.611601,
+        "accepted": false
+      },
+      {
+        "id": "finance_topic_essay",
+        "prediction": "Finance",
+        "max_score": 0.640627,
+        "accepted": false
+      },
+      {
+        "id": "hindi_story",
+        "prediction": "Finance",
+        "max_score": 0.750161,
+        "accepted": false
+      },
+      {
+        "id": "marathi_notes",
+        "prediction": "Finance",
+        "max_score": 0.750161,
+        "accepted": false
+      },
+      {
+        "id": "french_recipe",
+        "prediction": "Finance",
+        "max_score": 0.75785,
+        "accepted": false
+      },
+      {
+        "id": "japanese_notes",
+        "prediction": "Finance",
+        "max_score": 0.750161,
+        "accepted": false
+      },
+      {
+        "id": "metadata_json",
+        "prediction": "Finance",
+        "max_score": 0.712899,
+        "accepted": false
+      },
+      {
+        "id": "email_newsletter",
+        "prediction": "Finance",
+        "max_score": 0.657024,
+        "accepted": false
+      },
+      {
+        "id": "packing_checklist",
+        "prediction": "Finance",
+        "max_score": 0.713269,
+        "accepted": false
+      },
+      {
+        "id": "presentation",
+        "prediction": "Finance",
+        "max_score": 0.722439,
+        "accepted": false
+      },
+      {
+        "id": "novel",
+        "prediction": "Finance",
+        "max_score": 0.725867,
+        "accepted": false
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "213653a1fd144df5",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.80842,
+      "accepted": true
+    },
+    {
+      "id": "77e591f83231daac",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.815259,
+      "accepted": true
+    },
+    {
+      "id": "004194405879c7c1",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.799504,
+      "accepted": false
+    },
+    {
+      "id": "a55d32ee585f5a6d",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.787931,
+      "accepted": false
+    },
+    {
+      "id": "1caf21ea1442de5c",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.764979,
+      "accepted": false
+    },
+    {
+      "id": "7c14638c6002b835",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.811133,
+      "accepted": true
+    },
+    {
+      "id": "94b666535927dc20",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.781513,
+      "accepted": false
+    },
+    {
+      "id": "b20857a2f2445ddc",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.794486,
+      "accepted": false
+    },
+    {
+      "id": "f79af2e31c56accd",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.782367,
+      "accepted": false
+    },
+    {
+      "id": "bb977fd7ccc85201",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.763054,
+      "accepted": false
+    },
+    {
+      "id": "b90bb27a5e3cf059",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.781643,
+      "accepted": false
+    },
+    {
+      "id": "ca69f9fe032fb96b",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.756056,
+      "accepted": false
+    },
+    {
+      "id": "bec400c6c8198cdc",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.797793,
+      "accepted": false
+    },
+    {
+      "id": "1fe166591b1be9b6",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802354,
+      "accepted": true
+    },
+    {
+      "id": "3023f1892be6aa65",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.803988,
+      "accepted": true
+    },
+    {
+      "id": "f4e33cda46a7776b",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.784005,
+      "accepted": false
+    },
+    {
+      "id": "cf3013486f86ecb6",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.790141,
+      "accepted": false
+    },
+    {
+      "id": "b093135849aa34f0",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.79764,
+      "accepted": false
+    },
+    {
+      "id": "a53b5de930938cee",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.777095,
+      "accepted": false
+    },
+    {
+      "id": "5f3d337e181ea267",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.797808,
+      "accepted": false
+    },
+    {
+      "id": "adfcd4d27daa7645",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.805812,
+      "accepted": true
+    },
+    {
+      "id": "9c5a7536f7b7271c",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.780617,
+      "accepted": false
+    },
+    {
+      "id": "6cfc929ccf1a0126",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.778661,
+      "accepted": false
+    },
+    {
+      "id": "87da8f26fe0dfe22",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.785722,
+      "accepted": false
+    },
+    {
+      "id": "688d0904a935b615",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.805488,
+      "accepted": true
+    },
+    {
+      "id": "0c47be450d9a1a7b",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.793269,
+      "accepted": false
+    },
+    {
+      "id": "f277fe651a012808",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.791795,
+      "accepted": false
+    },
+    {
+      "id": "a220aca1c13b06bf",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.800138,
+      "accepted": true
+    },
+    {
+      "id": "9c0ee3baf31c01ca",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.784612,
+      "accepted": false
+    },
+    {
+      "id": "5cdd6151c1919c75",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.781325,
+      "accepted": false
+    },
+    {
+      "id": "6c65453bf145de0f",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.782667,
+      "accepted": false
+    },
+    {
+      "id": "c756ec4638b2a121",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.789582,
+      "accepted": false
+    },
+    {
+      "id": "f04fcca50ff0638d",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.8116,
+      "accepted": true
+    },
+    {
+      "id": "4806ee19b68235e2",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.769579,
+      "accepted": false
+    },
+    {
+      "id": "c2ecee4aaa7eb985",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.798733,
+      "accepted": false
+    },
+    {
+      "id": "44f43a441932d727",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.801294,
+      "accepted": true
+    },
+    {
+      "id": "f24d83c64a2bdf51",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.809378,
+      "accepted": true
+    },
+    {
+      "id": "6b1f592a56c9a4c3",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.792314,
+      "accepted": false
+    },
+    {
+      "id": "0645aadc95cbe408",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.776947,
+      "accepted": false
+    },
+    {
+      "id": "93b966fb0e8759c6",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.809136,
+      "accepted": true
+    },
+    {
+      "id": "e33bdf3d1e1622ce",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.783077,
+      "accepted": false
+    },
+    {
+      "id": "8c887bb5285faedd",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.788076,
+      "accepted": false
+    },
+    {
+      "id": "5ad5a7c9c3fb64ac",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.781134,
+      "accepted": false
+    },
+    {
+      "id": "19199bfec27a3c1c",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.780086,
+      "accepted": false
+    },
+    {
+      "id": "9f151589c0526467",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.788042,
+      "accepted": false
+    },
+    {
+      "id": "6d4014f4ee50c953",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.792317,
+      "accepted": false
+    },
+    {
+      "id": "29c7f1e28953cb13",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.78573,
+      "accepted": false
+    },
+    {
+      "id": "5f6f2a6545704760",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.767258,
+      "accepted": false
+    },
+    {
+      "id": "dd8150b04bae1bf8",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.801705,
+      "accepted": true
+    },
+    {
+      "id": "5910baf7a9b85820",
+      "theme": "invoice",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.785306,
+      "accepted": false
+    },
+    {
+      "id": "2c0882522e473b50",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.816706,
+      "accepted": true
+    },
+    {
+      "id": "e7aa6d6af7e8eba7",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.796462,
+      "accepted": false
+    },
+    {
+      "id": "1f7306a3f69358e7",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802159,
+      "accepted": true
+    },
+    {
+      "id": "81edad81ffeb21d6",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.810267,
+      "accepted": true
+    },
+    {
+      "id": "1d6514f708731239",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.780556,
+      "accepted": false
+    },
+    {
+      "id": "23791f2141a20d4f",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802974,
+      "accepted": true
+    },
+    {
+      "id": "cf87c847dd382d76",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.797766,
+      "accepted": false
+    },
+    {
+      "id": "fbb8357e73204cbf",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.789223,
+      "accepted": false
+    },
+    {
+      "id": "6e1dbdef2a07b9cd",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.809515,
+      "accepted": true
+    },
+    {
+      "id": "30f6d59af0c2db7d",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802281,
+      "accepted": true
+    },
+    {
+      "id": "c622d8acc6ce148d",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.796913,
+      "accepted": false
+    },
+    {
+      "id": "5c820d523455838f",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.799151,
+      "accepted": false
+    },
+    {
+      "id": "1c472e9d4c3c4dc3",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.811649,
+      "accepted": true
+    },
+    {
+      "id": "ec26dbab088d52ec",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.80288,
+      "accepted": true
+    },
+    {
+      "id": "3a4b864ce1178d8c",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.798439,
+      "accepted": false
+    },
+    {
+      "id": "72389edf9900e69b",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.80689,
+      "accepted": true
+    },
+    {
+      "id": "b211980babbe4962",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.812662,
+      "accepted": true
+    },
+    {
+      "id": "287637fc3c615a95",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.782081,
+      "accepted": false
+    },
+    {
+      "id": "f4105f16691468f0",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.803096,
+      "accepted": true
+    },
+    {
+      "id": "84751234896d9d84",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.786871,
+      "accepted": false
+    },
+    {
+      "id": "b56eed8b0841d456",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.808413,
+      "accepted": true
+    },
+    {
+      "id": "80dc669d04fa7fbf",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.771095,
+      "accepted": false
+    },
+    {
+      "id": "68eb46d44900a2b1",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.797612,
+      "accepted": false
+    },
+    {
+      "id": "d63c7b586aa46ef3",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.785415,
+      "accepted": false
+    },
+    {
+      "id": "fbe38ee02e153844",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.795318,
+      "accepted": false
+    },
+    {
+      "id": "042e627f413ecea7",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.796088,
+      "accepted": false
+    },
+    {
+      "id": "06a4968b4741142b",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.817272,
+      "accepted": true
+    },
+    {
+      "id": "9fd0c034d72656cb",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.796487,
+      "accepted": false
+    },
+    {
+      "id": "8878833c2fa4de7e",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.79543,
+      "accepted": false
+    },
+    {
+      "id": "52d24014ef9a229b",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.800395,
+      "accepted": true
+    },
+    {
+      "id": "a467ea65f6a8f5cb",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.780832,
+      "accepted": false
+    },
+    {
+      "id": "c59c1f4b316a27d3",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.818065,
+      "accepted": true
+    },
+    {
+      "id": "0c272768ec8134f0",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.815631,
+      "accepted": true
+    },
+    {
+      "id": "3e1105dbd008d465",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.789446,
+      "accepted": false
+    },
+    {
+      "id": "3162791d3b638998",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.811663,
+      "accepted": true
+    },
+    {
+      "id": "0799f494cb11d4fc",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.782491,
+      "accepted": false
+    },
+    {
+      "id": "7a71b20647fb2bdc",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.80719,
+      "accepted": true
+    },
+    {
+      "id": "1abd8dc8ec7b4fbb",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.772606,
+      "accepted": false
+    },
+    {
+      "id": "860561aa0ee6ee10",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.793087,
+      "accepted": false
+    },
+    {
+      "id": "d296536292cb7c6f",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.814836,
+      "accepted": true
+    },
+    {
+      "id": "5214b3ea3f3fd7da",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.794583,
+      "accepted": false
+    },
+    {
+      "id": "fedda31577e1038e",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.813804,
+      "accepted": true
+    },
+    {
+      "id": "e62a565be0509735",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.805346,
+      "accepted": true
+    },
+    {
+      "id": "fa97d1e34c09f6e9",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.799482,
+      "accepted": false
+    },
+    {
+      "id": "4d58287b18a3a2f6",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.789697,
+      "accepted": false
+    },
+    {
+      "id": "a36847883cc1c89e",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.775255,
+      "accepted": false
+    },
+    {
+      "id": "51cd086e46c62a09",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802854,
+      "accepted": true
+    },
+    {
+      "id": "de434210924a38a6",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802239,
+      "accepted": true
+    },
+    {
+      "id": "00c067acbf23fd2b",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.80651,
+      "accepted": true
+    },
+    {
+      "id": "d8ade8fd1502b75f",
+      "theme": "credit_note",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.801735,
+      "accepted": true
+    },
+    {
+      "id": "4a80681eb86e9050",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.820057,
+      "accepted": true
+    },
+    {
+      "id": "b0e46d18d5bfb02a",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802559,
+      "accepted": true
+    },
+    {
+      "id": "dd02ae6f79ac362d",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.815939,
+      "accepted": true
+    },
+    {
+      "id": "be211e765451ae82",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.815408,
+      "accepted": true
+    },
+    {
+      "id": "251d140f164beea2",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.82882,
+      "accepted": true
+    },
+    {
+      "id": "f5c91e16581af019",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.832263,
+      "accepted": true
+    },
+    {
+      "id": "f0e750bfb7408d6a",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.812234,
+      "accepted": true
+    },
+    {
+      "id": "c107de7da8a261bf",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.808755,
+      "accepted": true
+    },
+    {
+      "id": "3e28533299e53786",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.815672,
+      "accepted": true
+    },
+    {
+      "id": "212ddc181547979b",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.828096,
+      "accepted": true
+    },
+    {
+      "id": "d74e3a7108d0fe13",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802402,
+      "accepted": true
+    },
+    {
+      "id": "ddf359cbaa8ffd71",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.810335,
+      "accepted": true
+    },
+    {
+      "id": "96268c8f68519b00",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.825302,
+      "accepted": true
+    },
+    {
+      "id": "2ef8dab6ae3d6217",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.825564,
+      "accepted": true
+    },
+    {
+      "id": "51914d1776aecd11",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.830048,
+      "accepted": true
+    },
+    {
+      "id": "8bbaefcf2fde976b",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.834335,
+      "accepted": true
+    },
+    {
+      "id": "28635ba69e3e5700",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.809917,
+      "accepted": true
+    },
+    {
+      "id": "eb9e5cd54d32a34b",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.831113,
+      "accepted": true
+    },
+    {
+      "id": "85a1907a27c4eab4",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.836587,
+      "accepted": true
+    },
+    {
+      "id": "5f9a2be4426c5063",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.839304,
+      "accepted": true
+    },
+    {
+      "id": "2bc73bcc6a4d1fdc",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.828578,
+      "accepted": true
+    },
+    {
+      "id": "4307fbd79065cc7f",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.829296,
+      "accepted": true
+    },
+    {
+      "id": "ac19b3c9a0178290",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.829942,
+      "accepted": true
+    },
+    {
+      "id": "27fa683032d3413e",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.831372,
+      "accepted": true
+    },
+    {
+      "id": "6dde55f9aa1c1fe2",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.836568,
+      "accepted": true
+    },
+    {
+      "id": "c622490a8acaedf2",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.812077,
+      "accepted": true
+    },
+    {
+      "id": "376c8f0983494a80",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.833834,
+      "accepted": true
+    },
+    {
+      "id": "cfbf024fb762dc09",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.818116,
+      "accepted": true
+    },
+    {
+      "id": "21695a884e473c76",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.818386,
+      "accepted": true
+    },
+    {
+      "id": "bc902d063b14833a",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.833138,
+      "accepted": true
+    },
+    {
+      "id": "4c0bda895727f80f",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.827464,
+      "accepted": true
+    },
+    {
+      "id": "af24472d7d3fde35",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.821231,
+      "accepted": true
+    },
+    {
+      "id": "91290551f34f7a23",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.803161,
+      "accepted": true
+    },
+    {
+      "id": "06d2c75df80c7926",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.8267,
+      "accepted": true
+    },
+    {
+      "id": "f70816bd47b6dc6b",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.820124,
+      "accepted": true
+    },
+    {
+      "id": "81b3978095dcaa1c",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.851696,
+      "accepted": true
+    },
+    {
+      "id": "c4db533987f8125f",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.831479,
+      "accepted": true
+    },
+    {
+      "id": "095510128d6b51cb",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.805191,
+      "accepted": true
+    },
+    {
+      "id": "227ffee364807f8f",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.826538,
+      "accepted": true
+    },
+    {
+      "id": "8ab651a0ff70c175",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.824385,
+      "accepted": true
+    },
+    {
+      "id": "2e9fc39a1da26261",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.825745,
+      "accepted": true
+    },
+    {
+      "id": "cc975fcf6b9d77a0",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.841206,
+      "accepted": true
+    },
+    {
+      "id": "68fc00cc1f6a50f2",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.797587,
+      "accepted": false
+    },
+    {
+      "id": "45fca2d17a80a8f1",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.837205,
+      "accepted": true
+    },
+    {
+      "id": "d4d804b5124f6514",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.809803,
+      "accepted": true
+    },
+    {
+      "id": "e1f4e9bd04499708",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.821922,
+      "accepted": true
+    },
+    {
+      "id": "f35904d5d31045d8",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.825738,
+      "accepted": true
+    },
+    {
+      "id": "9109c0787d59bd3b",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.8199,
+      "accepted": true
+    },
+    {
+      "id": "5eceb1ca51d8efe6",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.8277,
+      "accepted": true
+    },
+    {
+      "id": "dd69424245419aee",
+      "theme": "account_statement",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.812019,
+      "accepted": true
+    },
+    {
+      "id": "2d97ce4de8aa7dcb",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.790183,
+      "accepted": false
+    },
+    {
+      "id": "cdd343221a352db2",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.776599,
+      "accepted": false
+    },
+    {
+      "id": "b90befd8c51e88ac",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.82099,
+      "accepted": true
+    },
+    {
+      "id": "67ba0cffdd023da7",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.820607,
+      "accepted": true
+    },
+    {
+      "id": "ec353a66a0bdb9ab",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.822806,
+      "accepted": true
+    },
+    {
+      "id": "f2e8073ec3378d9c",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.800946,
+      "accepted": true
+    },
+    {
+      "id": "d7e77076c3c1c5b6",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.833947,
+      "accepted": true
+    },
+    {
+      "id": "1ddcc5f365aac392",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.856171,
+      "accepted": true
+    },
+    {
+      "id": "2eed443846efb295",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.781421,
+      "accepted": false
+    },
+    {
+      "id": "455f96ca95adeb42",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.824894,
+      "accepted": true
+    },
+    {
+      "id": "d7c8d3ff76534ee1",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.865725,
+      "accepted": true
+    },
+    {
+      "id": "bb846173d9583b64",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.79421,
+      "accepted": false
+    },
+    {
+      "id": "3d0d714096e1adfd",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.727804,
+      "accepted": false
+    },
+    {
+      "id": "92f0838248c98995",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.819862,
+      "accepted": true
+    },
+    {
+      "id": "e7e58edd1f703a0f",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.793569,
+      "accepted": false
+    },
+    {
+      "id": "7347e0e534368c8e",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.818258,
+      "accepted": true
+    },
+    {
+      "id": "19d0afdff381e045",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.823092,
+      "accepted": true
+    },
+    {
+      "id": "e2fedda2dd78ae34",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.843293,
+      "accepted": true
+    },
+    {
+      "id": "3f06f8bf5bbcce1a",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.842335,
+      "accepted": true
+    },
+    {
+      "id": "df278119728dc07e",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.80004,
+      "accepted": true
+    },
+    {
+      "id": "4c6356feefc5a6cc",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.84503,
+      "accepted": true
+    },
+    {
+      "id": "5ad4cc4d42a204fa",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.817056,
+      "accepted": true
+    },
+    {
+      "id": "b3136dc91006e653",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.815522,
+      "accepted": true
+    },
+    {
+      "id": "459b17ff9008daa4",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.828474,
+      "accepted": true
+    },
+    {
+      "id": "d97e7403ba434364",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.763271,
+      "accepted": false
+    },
+    {
+      "id": "994f13812c567401",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.821493,
+      "accepted": true
+    },
+    {
+      "id": "4f6f94daf36c9d8d",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.860758,
+      "accepted": true
+    },
+    {
+      "id": "f0cf4c4d4105ed4f",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.757102,
+      "accepted": false
+    },
+    {
+      "id": "287183778fbb7f0e",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.716422,
+      "accepted": false
+    },
+    {
+      "id": "4e9f51f92c0144a3",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.802073,
+      "accepted": true
+    },
+    {
+      "id": "6af5ea6d9d28c0ca",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.807971,
+      "accepted": true
+    },
+    {
+      "id": "71df0dc43ae44382",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.754528,
+      "accepted": false
+    },
+    {
+      "id": "7129dc897fb49308",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.799448,
+      "accepted": false
+    },
+    {
+      "id": "8dc56f3b7cdfe237",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.821607,
+      "accepted": true
+    },
+    {
+      "id": "5955b36f68d10b82",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.816256,
+      "accepted": true
+    },
+    {
+      "id": "b3ee930e149e2c65",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.849764,
+      "accepted": true
+    },
+    {
+      "id": "a6884ae9478e7060",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.859156,
+      "accepted": true
+    },
+    {
+      "id": "bae86f1b1a3196de",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.868636,
+      "accepted": true
+    },
+    {
+      "id": "7cc478098c58217f",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.793148,
+      "accepted": false
+    },
+    {
+      "id": "2f9755be5f68aa19",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.768561,
+      "accepted": false
+    },
+    {
+      "id": "24fa1a91f0caec28",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.786183,
+      "accepted": false
+    },
+    {
+      "id": "98e42cfb61a8f236",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.870893,
+      "accepted": true
+    },
+    {
+      "id": "72b8731bf3bcb107",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.824978,
+      "accepted": true
+    },
+    {
+      "id": "0dec7671719be452",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.857764,
+      "accepted": true
+    },
+    {
+      "id": "31cf21ee5dcac548",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.773675,
+      "accepted": false
+    },
+    {
+      "id": "73d619fd3cbd9b7f",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.814544,
+      "accepted": true
+    },
+    {
+      "id": "6e51e5c7d2b1c606",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.84371,
+      "accepted": true
+    },
+    {
+      "id": "6d34f13f26de8c31",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.779505,
+      "accepted": false
+    },
+    {
+      "id": "4041abe80386ec0d",
+      "theme": "receipt",
+      "locale": "en",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.861058,
+      "accepted": true
+    },
+    {
+      "id": "ad3b6b864813a0a1",
+      "theme": "receipt",
+      "locale": "fr",
+      "expected": "Finance",
+      "prediction": "Finance",
+      "max_score": 0.798686,
+      "accepted": false
+    },
+    {
+      "id": "757e43cc1a6a7b45",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.79975,
+      "accepted": false
+    },
+    {
+      "id": "5fa73ea57b23da66",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.777673,
+      "accepted": false
+    },
+    {
+      "id": "6ed5be7e92dcfac8",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.791817,
+      "accepted": false
+    },
+    {
+      "id": "faefd68804d666cf",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.748619,
+      "accepted": false
+    },
+    {
+      "id": "4dd94dadb7d80d0a",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.780051,
+      "accepted": false
+    },
+    {
+      "id": "10ad45658d33f692",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.741542,
+      "accepted": false
+    },
+    {
+      "id": "31c2038fb78efcb8",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.775774,
+      "accepted": false
+    },
+    {
+      "id": "a57fe84a639172bc",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.793575,
+      "accepted": false
+    },
+    {
+      "id": "9916cef2d47034cd",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.776532,
+      "accepted": false
+    },
+    {
+      "id": "da8c4e6b2cc2eef5",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.81021,
+      "accepted": true
+    },
+    {
+      "id": "f6c77f3f9446ef30",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.788578,
+      "accepted": false
+    },
+    {
+      "id": "38eca33357396855",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.78467,
+      "accepted": false
+    },
+    {
+      "id": "a56adad10dcd2d2a",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.752742,
+      "accepted": false
+    },
+    {
+      "id": "562b225c34796c93",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.801213,
+      "accepted": true
+    },
+    {
+      "id": "3170693bf0de5f7d",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.802542,
+      "accepted": true
+    },
+    {
+      "id": "69246e87dee6a00b",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.816677,
+      "accepted": true
+    },
+    {
+      "id": "60a92e39d47027b7",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.784417,
+      "accepted": false
+    },
+    {
+      "id": "b2510ad7c23b6e8b",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.794003,
+      "accepted": false
+    },
+    {
+      "id": "e083055595322709",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.764472,
+      "accepted": false
+    },
+    {
+      "id": "32d9f9907f7bcab5",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.794901,
+      "accepted": false
+    },
+    {
+      "id": "40e589f3b3c3e4be",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.756073,
+      "accepted": false
+    },
+    {
+      "id": "962f5574321f474f",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.761305,
+      "accepted": false
+    },
+    {
+      "id": "505737bbe0effbd0",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.773371,
+      "accepted": false
+    },
+    {
+      "id": "02f07d2a92925b14",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.790748,
+      "accepted": false
+    },
+    {
+      "id": "46ff8208302ed8b8",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.78791,
+      "accepted": false
+    },
+    {
+      "id": "77e2c73fb7634598",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.766448,
+      "accepted": false
+    },
+    {
+      "id": "3516d6f99ceea7c1",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.773151,
+      "accepted": false
+    },
+    {
+      "id": "4a71d6bd399c0165",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.775239,
+      "accepted": false
+    },
+    {
+      "id": "18847f9f3f0ae4aa",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.785419,
+      "accepted": false
+    },
+    {
+      "id": "178e42c9a962d5c4",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.78078,
+      "accepted": false
+    },
+    {
+      "id": "119d3e7b3c498a08",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.767465,
+      "accepted": false
+    },
+    {
+      "id": "fbb3610bb79d671c",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.772849,
+      "accepted": false
+    },
+    {
+      "id": "c8a32f0d9f561fd4",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.743261,
+      "accepted": false
+    },
+    {
+      "id": "b35f50826fc7f67a",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.749045,
+      "accepted": false
+    },
+    {
+      "id": "994484044dffc635",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.765149,
+      "accepted": false
+    },
+    {
+      "id": "8684d9e5c213bbb8",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.753625,
+      "accepted": false
+    },
+    {
+      "id": "e4d32a636b2c5945",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.786122,
+      "accepted": false
+    },
+    {
+      "id": "aea7e47c5bacf916",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.784077,
+      "accepted": false
+    },
+    {
+      "id": "594ccf0b0712c105",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.766417,
+      "accepted": false
+    },
+    {
+      "id": "3c55995d1d2b1e6f",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.780104,
+      "accepted": false
+    },
+    {
+      "id": "d30079b17d32d733",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.772009,
+      "accepted": false
+    },
+    {
+      "id": "5293a40b5fd96ea1",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.758403,
+      "accepted": false
+    },
+    {
+      "id": "b150da0a6bfd25fe",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.773092,
+      "accepted": false
+    },
+    {
+      "id": "96ae7bf475709cd7",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.768218,
+      "accepted": false
+    },
+    {
+      "id": "aa0580122abefa43",
+      "theme": "employment_certificate",
+      "locale": "fr",
+      "expected": "Documents",
+      "prediction": "Finance",
+      "max_score": 0.771859,
+      "accepted": false
+    },
+    {
+      "id": "573951ab958eb01a",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78424,
+      "accepted": false
+    },
+    {
+      "id": "0900473e04143b5c",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.76744,
+      "accepted": false
+    },
+    {
+      "id": "cfeb2263e8ba810e",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.798753,
+      "accepted": false
+    },
+    {
+      "id": "75ff148a5c6bbfae",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.808834,
+      "accepted": true
+    },
+    {
+      "id": "edb58805fa6fa266",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.785986,
+      "accepted": false
+    },
+    {
+      "id": "4642f96b36d637e5",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781709,
+      "accepted": false
+    },
+    {
+      "id": "f9a6bf7fa91bbbd2",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800189,
+      "accepted": true
+    },
+    {
+      "id": "e3036a41f0a35d6d",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.792676,
+      "accepted": false
+    },
+    {
+      "id": "006c3cb39284193f",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.809501,
+      "accepted": true
+    },
+    {
+      "id": "d5b6b82dc6a5fcb0",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781893,
+      "accepted": false
+    },
+    {
+      "id": "a6276d1a0122daba",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.773942,
+      "accepted": false
+    },
+    {
+      "id": "21664797363ce793",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.792486,
+      "accepted": false
+    },
+    {
+      "id": "9f63267c5fd32bdf",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.776866,
+      "accepted": false
+    },
+    {
+      "id": "74b5f15f44ca6299",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.789848,
+      "accepted": false
+    },
+    {
+      "id": "0be77b8eb8142ddc",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.789093,
+      "accepted": false
+    },
+    {
+      "id": "9e97ecc666a9d4fb",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.798695,
+      "accepted": false
+    },
+    {
+      "id": "fe99bdbb6794d7f7",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.820057,
+      "accepted": true
+    },
+    {
+      "id": "ec164d7314a1dd1a",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.795177,
+      "accepted": false
+    },
+    {
+      "id": "1d892dca628e20e5",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.789948,
+      "accepted": false
+    },
+    {
+      "id": "807910fdc905da44",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.798664,
+      "accepted": false
+    },
+    {
+      "id": "0e77f20b8247c388",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.793921,
+      "accepted": false
+    },
+    {
+      "id": "d10e18c9b439de64",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800831,
+      "accepted": true
+    },
+    {
+      "id": "619c4fae3512550d",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.795682,
+      "accepted": false
+    },
+    {
+      "id": "4424b66d365162cd",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.79728,
+      "accepted": false
+    },
+    {
+      "id": "515dc3ea18cde6d4",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.796235,
+      "accepted": false
+    },
+    {
+      "id": "c15d1d10bb676084",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.81006,
+      "accepted": true
+    },
+    {
+      "id": "f0f249f96ab40354",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.799595,
+      "accepted": false
+    },
+    {
+      "id": "87e60a2f76d2e5d8",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.77746,
+      "accepted": false
+    },
+    {
+      "id": "c85636323d4c16a3",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.770703,
+      "accepted": false
+    },
+    {
+      "id": "e61d01fbf67ffc60",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.79189,
+      "accepted": false
+    },
+    {
+      "id": "622ea17c77d492d2",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.786653,
+      "accepted": false
+    },
+    {
+      "id": "1ada3ab5a1ca9ba8",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.797338,
+      "accepted": false
+    },
+    {
+      "id": "0d6dbe795ae5412f",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.776421,
+      "accepted": false
+    },
+    {
+      "id": "ed134f19bcfcdaea",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.798729,
+      "accepted": false
+    },
+    {
+      "id": "9e4ab5d363593729",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.809185,
+      "accepted": true
+    },
+    {
+      "id": "67fe621005e3929b",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.787165,
+      "accepted": false
+    },
+    {
+      "id": "1bf62dbaf8f361eb",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.817636,
+      "accepted": true
+    },
+    {
+      "id": "156ef66bfdc31a24",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.806285,
+      "accepted": true
+    },
+    {
+      "id": "eaf562d75bfbfc1b",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.764069,
+      "accepted": false
+    },
+    {
+      "id": "ac126210bdcb5389",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.809724,
+      "accepted": true
+    },
+    {
+      "id": "675cf5f7ac00269e",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.808614,
+      "accepted": true
+    },
+    {
+      "id": "f368ae6d10b3b57a",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.790245,
+      "accepted": false
+    },
+    {
+      "id": "9a0425a3002ee38e",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.785008,
+      "accepted": false
+    },
+    {
+      "id": "3202aba3d1e03d2d",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.796956,
+      "accepted": false
+    },
+    {
+      "id": "733ed6111c9e98a0",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.80365,
+      "accepted": true
+    },
+    {
+      "id": "b7d92e5d3653f601",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.766551,
+      "accepted": false
+    },
+    {
+      "id": "b7e396b9175cf5c6",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.815685,
+      "accepted": true
+    },
+    {
+      "id": "90188514a3afcf89",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.795932,
+      "accepted": false
+    },
+    {
+      "id": "c72842d441a43ed4",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.788846,
+      "accepted": false
+    },
+    {
+      "id": "174ead473ca24899",
+      "theme": "goods_received_note",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.803365,
+      "accepted": true
+    },
+    {
+      "id": "2da54efe65f1f590",
+      "theme": "inventory_report",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800007,
+      "accepted": true
+    },
+    {
+      "id": "4d3cda0b4327a1c9",
+      "theme": "inventory_report",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.793319,
+      "accepted": false
+    },
+    {
+      "id": "598d10d88f752100",
+      "theme": "inventory_report",
+      "locale": "en",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.788673,
+      "accepted": false
+    },
+    {
+      "id": "98e53aa6aef0694b",
+      "theme": "inventory_report",
+      "locale": "en",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.809942,
+      "accepted": true
+    },
+    {
+      "id": "69492cda00384b71",
+      "theme": "inventory_report",
+      "locale": "en",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.81256,
+      "accepted": true
+    },
+    {
+      "id": "2fe10883ff1570e3",
+      "theme": "inventory_report",
+      "locale": "en",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.785652,
+      "accepted": false
+    },
+    {
+      "id": "6b99d6ef7443d42f",
+      "theme": "inventory_report",
+      "locale": "en",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.778171,
+      "accepted": false
+    },
+    {
+      "id": "13ebe81026834ff8",
+      "theme": "inventory_report",
+      "locale": "en",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.744869,
+      "accepted": false
+    },
+    {
+      "id": "8f817c6c7b572649",
+      "theme": "inventory_report",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.825351,
+      "accepted": true
+    },
+    {
+      "id": "d72cc0b0fcc8be29",
+      "theme": "inventory_report",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.782258,
+      "accepted": false
+    },
+    {
+      "id": "f1ac95fdd0b1d027",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.783191,
+      "accepted": false
+    },
+    {
+      "id": "639414e833bcd0e6",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.755826,
+      "accepted": false
+    },
+    {
+      "id": "599cfeb38f6c35d1",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.787583,
+      "accepted": false
+    },
+    {
+      "id": "fd394547ee8bebf1",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.757207,
+      "accepted": false
+    },
+    {
+      "id": "5d7c683f088bcbe2",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.790025,
+      "accepted": false
+    },
+    {
+      "id": "103c0f60e9ca94cb",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.784405,
+      "accepted": false
+    },
+    {
+      "id": "95006dc0fc651a3a",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.77794,
+      "accepted": false
+    },
+    {
+      "id": "9124d21f6a21745a",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.776368,
+      "accepted": false
+    },
+    {
+      "id": "187e9ce28d403486",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.773486,
+      "accepted": false
+    },
+    {
+      "id": "4ed8d90e7850e9b9",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78683,
+      "accepted": false
+    },
+    {
+      "id": "c741079bdedf14f6",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.793412,
+      "accepted": false
+    },
+    {
+      "id": "faeb046360f7ba4b",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.792756,
+      "accepted": false
+    },
+    {
+      "id": "46c321826b81c6c6",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800375,
+      "accepted": true
+    },
+    {
+      "id": "f77bc1a4ae3dd9ee",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.789122,
+      "accepted": false
+    },
+    {
+      "id": "1ea145542741f553",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.783141,
+      "accepted": false
+    },
+    {
+      "id": "259bdbbf838fa9c4",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.777703,
+      "accepted": false
+    },
+    {
+      "id": "48103140054931da",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.750592,
+      "accepted": false
+    },
+    {
+      "id": "e706f907f8751ad5",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.794443,
+      "accepted": false
+    },
+    {
+      "id": "ec3142ff9cb0a768",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.79492,
+      "accepted": false
+    },
+    {
+      "id": "134f4a07774c2af5",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781071,
+      "accepted": false
+    },
+    {
+      "id": "3b89e8e9464daf9e",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.792314,
+      "accepted": false
+    },
+    {
+      "id": "819d99eb21a2a45f",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.780317,
+      "accepted": false
+    },
+    {
+      "id": "c4f26a08162783cc",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.785743,
+      "accepted": false
+    },
+    {
+      "id": "eba27e15cc4423f3",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78364,
+      "accepted": false
+    },
+    {
+      "id": "1093cc70ddaf8080",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.779659,
+      "accepted": false
+    },
+    {
+      "id": "a79620ab4a928a83",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78456,
+      "accepted": false
+    },
+    {
+      "id": "160ea19f1c92cbb7",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.777208,
+      "accepted": false
+    },
+    {
+      "id": "a61060dd19161745",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.791559,
+      "accepted": false
+    },
+    {
+      "id": "0387386fa15c393c",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.774622,
+      "accepted": false
+    },
+    {
+      "id": "26a5971d7559cf84",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.778673,
+      "accepted": false
+    },
+    {
+      "id": "0a32d85b01ad6329",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.802895,
+      "accepted": true
+    },
+    {
+      "id": "079f024d58a759c3",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.772104,
+      "accepted": false
+    },
+    {
+      "id": "f44445095351e31d",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.751615,
+      "accepted": false
+    },
+    {
+      "id": "ac7d5146bdc30bb3",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.777577,
+      "accepted": false
+    },
+    {
+      "id": "60449ca08d2e5f6c",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781167,
+      "accepted": false
+    },
+    {
+      "id": "0ff17914fd579622",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781792,
+      "accepted": false
+    },
+    {
+      "id": "08d40f273a5e5819",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.775721,
+      "accepted": false
+    },
+    {
+      "id": "0a5c31e3ab88d343",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781698,
+      "accepted": false
+    },
+    {
+      "id": "3816503d9d0c864e",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.774348,
+      "accepted": false
+    },
+    {
+      "id": "5fec66af8e142bbd",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.779132,
+      "accepted": false
+    },
+    {
+      "id": "97b144eecb55c6f7",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.801529,
+      "accepted": true
+    },
+    {
+      "id": "1f014cb50fcd4444",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.793515,
+      "accepted": false
+    },
+    {
+      "id": "6c6cf2239199479c",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.790149,
+      "accepted": false
+    },
+    {
+      "id": "124ae516f97c972d",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.784089,
+      "accepted": false
+    },
+    {
+      "id": "cbb9f199da3a3625",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.744015,
+      "accepted": false
+    },
+    {
+      "id": "4bb0c5e720804fff",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.790183,
+      "accepted": false
+    },
+    {
+      "id": "4ea289ee8cce4ec6",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.778188,
+      "accepted": false
+    },
+    {
+      "id": "966fb9470d6ca6dd",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.807736,
+      "accepted": true
+    },
+    {
+      "id": "020c7322461fc22e",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78078,
+      "accepted": false
+    },
+    {
+      "id": "506148ae56cbed20",
+      "theme": "packing_slip",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.780183,
+      "accepted": false
+    },
+    {
+      "id": "8075033c1bd86aeb",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.804907,
+      "accepted": true
+    },
+    {
+      "id": "ccd1b26ffa126cd7",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.821331,
+      "accepted": true
+    },
+    {
+      "id": "da659eb279ee5fd4",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800691,
+      "accepted": true
+    },
+    {
+      "id": "e0464f253698d395",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.786474,
+      "accepted": false
+    },
+    {
+      "id": "1c7032225665c640",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.784924,
+      "accepted": false
+    },
+    {
+      "id": "a404eaae8aa5b89d",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.804867,
+      "accepted": true
+    },
+    {
+      "id": "4eed4989017648a8",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.792924,
+      "accepted": false
+    },
+    {
+      "id": "ecffe3481556dac0",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.799849,
+      "accepted": false
+    },
+    {
+      "id": "c81555323c9fb86c",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.806898,
+      "accepted": true
+    },
+    {
+      "id": "7732ff5b7fef5dc4",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.806381,
+      "accepted": true
+    },
+    {
+      "id": "9e4bc88e02d43633",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.81745,
+      "accepted": true
+    },
+    {
+      "id": "43bc3abb308d5d1a",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.806199,
+      "accepted": true
+    },
+    {
+      "id": "6ca68bd6cf1944e5",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.811744,
+      "accepted": true
+    },
+    {
+      "id": "7c8a6a687259c69c",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.825902,
+      "accepted": true
+    },
+    {
+      "id": "e7e4305bcc8ccb44",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800713,
+      "accepted": true
+    },
+    {
+      "id": "3a7b083ec058f770",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.817507,
+      "accepted": true
+    },
+    {
+      "id": "1c35958783cedeb6",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.801572,
+      "accepted": true
+    },
+    {
+      "id": "912b56c0398054f6",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.811333,
+      "accepted": true
+    },
+    {
+      "id": "f56056d35b7a58cd",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.829921,
+      "accepted": true
+    },
+    {
+      "id": "3d04b05f2ae7e89d",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.807049,
+      "accepted": true
+    },
+    {
+      "id": "c4c00c4fffc5b499",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.812882,
+      "accepted": true
+    },
+    {
+      "id": "2b03cbe800e2d579",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.811782,
+      "accepted": true
+    },
+    {
+      "id": "3bff779bf561a735",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.81748,
+      "accepted": true
+    },
+    {
+      "id": "a9a52fd1c103adfb",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.807049,
+      "accepted": true
+    },
+    {
+      "id": "c81b053d92fd99a3",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.807733,
+      "accepted": true
+    },
+    {
+      "id": "a1a2e6dba7b84166",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.820893,
+      "accepted": true
+    },
+    {
+      "id": "3a9d42835b0a6aa6",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.793071,
+      "accepted": false
+    },
+    {
+      "id": "5ce73b49fb8ff193",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.802978,
+      "accepted": true
+    },
+    {
+      "id": "70868167321085f2",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.809524,
+      "accepted": true
+    },
+    {
+      "id": "ee7598289106833c",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.817969,
+      "accepted": true
+    },
+    {
+      "id": "f05375572d1114e8",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.810868,
+      "accepted": true
+    },
+    {
+      "id": "6ae8ce27ac1566bd",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.816418,
+      "accepted": true
+    },
+    {
+      "id": "e9a1a73e2f347ffe",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.812258,
+      "accepted": true
+    },
+    {
+      "id": "cadbd343b21177ef",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.796833,
+      "accepted": false
+    },
+    {
+      "id": "bb92f340477d4526",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.797305,
+      "accepted": false
+    },
+    {
+      "id": "dc2796ce3b1fdc26",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.772728,
+      "accepted": false
+    },
+    {
+      "id": "36699a9d24d41e1a",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.813809,
+      "accepted": true
+    },
+    {
+      "id": "442137d28ffa5f69",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.788366,
+      "accepted": false
+    },
+    {
+      "id": "cd24a6d46359f98b",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.804754,
+      "accepted": true
+    },
+    {
+      "id": "78a6a4fa29649b2d",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.795421,
+      "accepted": false
+    },
+    {
+      "id": "748af0b6049ea8fc",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.820487,
+      "accepted": true
+    },
+    {
+      "id": "2651c6874b93ba0d",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.802461,
+      "accepted": true
+    },
+    {
+      "id": "608a063f4cb1bb3c",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.810604,
+      "accepted": true
+    },
+    {
+      "id": "413999d7a809ec6b",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.812508,
+      "accepted": true
+    },
+    {
+      "id": "39e4a419df7228f0",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.804833,
+      "accepted": true
+    },
+    {
+      "id": "33a61acd7bb38cca",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.796759,
+      "accepted": false
+    },
+    {
+      "id": "0f0ea781f9db9098",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.785765,
+      "accepted": false
+    },
+    {
+      "id": "9076ac0940de3dd4",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800437,
+      "accepted": true
+    },
+    {
+      "id": "536d2b4a2256a3e8",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800631,
+      "accepted": true
+    },
+    {
+      "id": "3001aa141cb900bb",
+      "theme": "purchase_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.819561,
+      "accepted": true
+    },
+    {
+      "id": "c138593e49d77b0f",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.790391,
+      "accepted": false
+    },
+    {
+      "id": "16e458dac8b54e1e",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.777278,
+      "accepted": false
+    },
+    {
+      "id": "2d7a03799535a14e",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781883,
+      "accepted": false
+    },
+    {
+      "id": "f4c1cec67fb5b209",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.77985,
+      "accepted": false
+    },
+    {
+      "id": "9a6560e7700faa48",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78476,
+      "accepted": false
+    },
+    {
+      "id": "a5e3f5523d1de6e6",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.794394,
+      "accepted": false
+    },
+    {
+      "id": "6ea5f654deef6be5",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.774645,
+      "accepted": false
+    },
+    {
+      "id": "30cd3458b4874b65",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.764509,
+      "accepted": false
+    },
+    {
+      "id": "4b200e1326bb7ab6",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.752954,
+      "accepted": false
+    },
+    {
+      "id": "1fbc3b01f9d9eaa3",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.775608,
+      "accepted": false
+    },
+    {
+      "id": "8d9fe083d65ad576",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.774338,
+      "accepted": false
+    },
+    {
+      "id": "de9f1c695db7564f",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.749962,
+      "accepted": false
+    },
+    {
+      "id": "25854079771efeb0",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.800289,
+      "accepted": true
+    },
+    {
+      "id": "70bbd15fded3bb85",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.772028,
+      "accepted": false
+    },
+    {
+      "id": "941067a95d202ad7",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.793959,
+      "accepted": false
+    },
+    {
+      "id": "2e4ee93a55e87ad2",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.802367,
+      "accepted": true
+    },
+    {
+      "id": "e058121dbedcb630",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.785549,
+      "accepted": false
+    },
+    {
+      "id": "b44945d2307cf7f0",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.774177,
+      "accepted": false
+    },
+    {
+      "id": "4465048492f357fa",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.777491,
+      "accepted": false
+    },
+    {
+      "id": "c13ca7205979ac1e",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.807709,
+      "accepted": true
+    },
+    {
+      "id": "0e51faf02dbd3e06",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.784574,
+      "accepted": false
+    },
+    {
+      "id": "9982be0a666be2a8",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.778367,
+      "accepted": false
+    },
+    {
+      "id": "305bb870379699fc",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.782047,
+      "accepted": false
+    },
+    {
+      "id": "7f3690569f4b8b0f",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.812307,
+      "accepted": true
+    },
+    {
+      "id": "5aca91e14ab6968f",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.778449,
+      "accepted": false
+    },
+    {
+      "id": "a00ad6abfe1f86e2",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.779861,
+      "accepted": false
+    },
+    {
+      "id": "b30aa7341c52f3a7",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78568,
+      "accepted": false
+    },
+    {
+      "id": "7eb1f74182a2b790",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.772403,
+      "accepted": false
+    },
+    {
+      "id": "5a645847a22c8965",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.781305,
+      "accepted": false
+    },
+    {
+      "id": "74a7323653e46092",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.809054,
+      "accepted": true
+    },
+    {
+      "id": "a97c6e1d2420c42d",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.812029,
+      "accepted": true
+    },
+    {
+      "id": "52f7cdae8c7e5599",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.772695,
+      "accepted": false
+    },
+    {
+      "id": "9dc71ee51a2e86cc",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.792808,
+      "accepted": false
+    },
+    {
+      "id": "9f19ffb7b9083a72",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.788943,
+      "accepted": false
+    },
+    {
+      "id": "dccc5e716c2b2293",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.825998,
+      "accepted": true
+    },
+    {
+      "id": "a3e846d4ae1f3d22",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.786228,
+      "accepted": false
+    },
+    {
+      "id": "748a0887dc980657",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.797111,
+      "accepted": false
+    },
+    {
+      "id": "dfef80951a4fd1f7",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.763731,
+      "accepted": false
+    },
+    {
+      "id": "df78c6cf43c779d7",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.782039,
+      "accepted": false
+    },
+    {
+      "id": "baf2ab01546e53f6",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.786212,
+      "accepted": false
+    },
+    {
+      "id": "ced863366b611e39",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.775065,
+      "accepted": false
+    },
+    {
+      "id": "0c2ecc5530a851c2",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.78133,
+      "accepted": false
+    },
+    {
+      "id": "45357c35c282bd60",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.804681,
+      "accepted": true
+    },
+    {
+      "id": "164ae1fcf34b19d8",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.81045,
+      "accepted": true
+    },
+    {
+      "id": "06d558640cbbbacb",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.790064,
+      "accepted": false
+    },
+    {
+      "id": "315ab2bfeb79572a",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.779177,
+      "accepted": false
+    },
+    {
+      "id": "4e8a4358d967e1e7",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.774168,
+      "accepted": false
+    },
+    {
+      "id": "5723d4077c0ff021",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.796179,
+      "accepted": false
+    },
+    {
+      "id": "6530cb24eb756e7b",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.798304,
+      "accepted": false
+    },
+    {
+      "id": "a43d02f2963ba6ce",
+      "theme": "shipping_order",
+      "locale": "fr",
+      "expected": "unknown",
+      "prediction": "Finance",
+      "max_score": 0.771326,
+      "accepted": false
+    }
+  ]
+}

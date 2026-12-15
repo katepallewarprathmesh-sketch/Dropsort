@@ -1,0 +1,599 @@
+{
+  "kind": "experimental filename classifier: not a language model, not a production model",
+  "data": "fictional, hand-authored filenames; tiny and nonrepresentative; labels not independently reviewed",
+  "baseline_note": "Hand-coded approximation of filename-only built-in rules; not verified against engine and excludes contents and user rules.",
+  "train_count": 130,
+  "test_count": 40,
+  "labels": [
+    "Finance",
+    "Travel",
+    "Documents",
+    "Screenshots",
+    "Images",
+    "Archives",
+    "Installers",
+    "Video",
+    "Audio",
+    "Other"
+  ],
+  "dataset_sha256": "09753c031507810471c2358676520a7fa190fa0a3efd8ff76b20b3269055b820",
+  "model_accuracy": 0.9,
+  "model_macro_f1": 0.8981,
+  "filename_rule_accuracy": 0.875,
+  "threshold_not_calibrated": 0.6,
+  "accepted_count": 7,
+  "accepted_accuracy": 1.0,
+  "test_confusion_matrix_rows_actual_columns_predicted": [
+    [
+      3,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      3
+    ]
+  ],
+  "ambiguous_unlabeled_count": 20,
+  "ambiguous_unlabeled_accepted": 1,
+  "ambiguous_unlabeled_results": [
+    {
+      "filename": "document.pdf",
+      "predicted": "Finance",
+      "score": 0.2586,
+      "accepted": false
+    },
+    {
+      "filename": "file123.txt",
+      "predicted": "Documents",
+      "score": 0.1804,
+      "accepted": false
+    },
+    {
+      "filename": "scan001.pdf",
+      "predicted": "Travel",
+      "score": 0.3029,
+      "accepted": false
+    },
+    {
+      "filename": "image0001.jpg",
+      "predicted": "Images",
+      "score": 0.5811,
+      "accepted": false
+    },
+    {
+      "filename": "misc.bin",
+      "predicted": "Audio",
+      "score": 0.1343,
+      "accepted": false
+    },
+    {
+      "filename": "untitled.png",
+      "predicted": "Images",
+      "score": 0.2581,
+      "accepted": false
+    },
+    {
+      "filename": "report.pdf",
+      "predicted": "Finance",
+      "score": 0.3057,
+      "accepted": false
+    },
+    {
+      "filename": "final-v2.docx",
+      "predicted": "Documents",
+      "score": 0.3136,
+      "accepted": false
+    },
+    {
+      "filename": "data.csv",
+      "predicted": "Other",
+      "score": 0.2368,
+      "accepted": false
+    },
+    {
+      "filename": "download.zip",
+      "predicted": "Archives",
+      "score": 0.4441,
+      "accepted": false
+    },
+    {
+      "filename": "data-archive.pdf",
+      "predicted": "Archives",
+      "score": 0.3956,
+      "accepted": false
+    },
+    {
+      "filename": "flight-receipt.pdf",
+      "predicted": "Travel",
+      "score": 0.4382,
+      "accepted": false
+    },
+    {
+      "filename": "invoice-screenshot.png",
+      "predicted": "Screenshots",
+      "score": 0.6575,
+      "accepted": true
+    },
+    {
+      "filename": "random.mp4",
+      "predicted": "Video",
+      "score": 0.3374,
+      "accepted": false
+    },
+    {
+      "filename": "कामकाज.pdf",
+      "predicted": "Travel",
+      "score": 0.4252,
+      "accepted": false
+    },
+    {
+      "filename": "परिवार.jpg",
+      "predicted": "Images",
+      "score": 0.5477,
+      "accepted": false
+    },
+    {
+      "filename": "विवरण.txt",
+      "predicted": "Documents",
+      "score": 0.3138,
+      "accepted": false
+    },
+    {
+      "filename": "resume.jpg",
+      "predicted": "Images",
+      "score": 0.2602,
+      "accepted": false
+    },
+    {
+      "filename": "none",
+      "predicted": "Other",
+      "score": 0.2065,
+      "accepted": false
+    },
+    {
+      "filename": "file.part",
+      "predicted": "Other",
+      "score": 0.207,
+      "accepted": false
+    }
+  ],
+  "versions": {
+    "python": "3.13.18",
+    "scikit_learn": "1.6.1",
+    "numpy": "2.3.5"
+  },
+  "predictions": [
+    {
+      "filename": "vendor-receipt.pdf",
+      "actual": "Finance",
+      "predicted": "Finance",
+      "score": 0.3779,
+      "baseline": "Finance",
+      "accepted": false
+    },
+    {
+      "filename": "annual-tax.pdf",
+      "actual": "Finance",
+      "predicted": "Travel",
+      "score": 0.2758,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "electricity-invoice.txt",
+      "actual": "Finance",
+      "predicted": "Finance",
+      "score": 0.3018,
+      "baseline": "Finance",
+      "accepted": false
+    },
+    {
+      "filename": "quarterly-expenses.csv",
+      "actual": "Finance",
+      "predicted": "Finance",
+      "score": 0.2346,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "boarding-card.pdf",
+      "actual": "Travel",
+      "predicted": "Travel",
+      "score": 0.3524,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "resort-reservation.pdf",
+      "actual": "Travel",
+      "predicted": "Travel",
+      "score": 0.431,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "weekend-itinerary.md",
+      "actual": "Travel",
+      "predicted": "Travel",
+      "score": 0.3657,
+      "baseline": "Travel",
+      "accepted": false
+    },
+    {
+      "filename": "airfare-ticket.txt",
+      "actual": "Travel",
+      "predicted": "Travel",
+      "score": 0.4596,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "staff-handbook.pdf",
+      "actual": "Documents",
+      "predicted": "Travel",
+      "score": 0.2788,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "lecture-syllabus.docx",
+      "actual": "Documents",
+      "predicted": "Documents",
+      "score": 0.2872,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "garden-journal.md",
+      "actual": "Documents",
+      "predicted": "Images",
+      "score": 0.1874,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "policy-guide.txt",
+      "actual": "Documents",
+      "predicted": "Documents",
+      "score": 0.1664,
+      "baseline": "Documents",
+      "accepted": false
+    },
+    {
+      "filename": "Screenshot 2026-07-01.png",
+      "actual": "Screenshots",
+      "predicted": "Screenshots",
+      "score": 0.8142,
+      "baseline": "Screenshots",
+      "accepted": true
+    },
+    {
+      "filename": "screen shot login.png",
+      "actual": "Screenshots",
+      "predicted": "Screenshots",
+      "score": 0.8775,
+      "baseline": "Screenshots",
+      "accepted": true
+    },
+    {
+      "filename": "screenshot-message.jpg",
+      "actual": "Screenshots",
+      "predicted": "Screenshots",
+      "score": 0.6286,
+      "baseline": "Screenshots",
+      "accepted": true
+    },
+    {
+      "filename": "Screen shot menu.jpeg",
+      "actual": "Screenshots",
+      "predicted": "Screenshots",
+      "score": 0.7635,
+      "baseline": "Screenshots",
+      "accepted": true
+    },
+    {
+      "filename": "river-landscape.jpg",
+      "actual": "Images",
+      "predicted": "Images",
+      "score": 0.4811,
+      "baseline": "Images",
+      "accepted": false
+    },
+    {
+      "filename": "cafe-portrait.jpeg",
+      "actual": "Images",
+      "predicted": "Images",
+      "score": 0.5166,
+      "baseline": "Images",
+      "accepted": false
+    },
+    {
+      "filename": "company-emblem.png",
+      "actual": "Images",
+      "predicted": "Images",
+      "score": 0.1608,
+      "baseline": "Images",
+      "accepted": false
+    },
+    {
+      "filename": "kitchen-photo.jpg",
+      "actual": "Images",
+      "predicted": "Images",
+      "score": 0.5868,
+      "baseline": "Images",
+      "accepted": false
+    },
+    {
+      "filename": "school-backup.zip",
+      "actual": "Archives",
+      "predicted": "Archives",
+      "score": 0.6614,
+      "baseline": "Archives",
+      "accepted": true
+    },
+    {
+      "filename": "old-project.tar.gz",
+      "actual": "Archives",
+      "predicted": "Archives",
+      "score": 0.5296,
+      "baseline": "Archives",
+      "accepted": false
+    },
+    {
+      "filename": "receipt-bundle.7z",
+      "actual": "Archives",
+      "predicted": "Archives",
+      "score": 0.2584,
+      "baseline": "Archives",
+      "accepted": false
+    },
+    {
+      "filename": "summer-archive.rar",
+      "actual": "Archives",
+      "predicted": "Archives",
+      "score": 0.3693,
+      "baseline": "Archives",
+      "accepted": false
+    },
+    {
+      "filename": "graphics-installer.exe",
+      "actual": "Installers",
+      "predicted": "Installers",
+      "score": 0.5953,
+      "baseline": "Installers",
+      "accepted": false
+    },
+    {
+      "filename": "scanner-driver.msi",
+      "actual": "Installers",
+      "predicted": "Installers",
+      "score": 0.4607,
+      "baseline": "Installers",
+      "accepted": false
+    },
+    {
+      "filename": "planner-app.dmg",
+      "actual": "Installers",
+      "predicted": "Installers",
+      "score": 0.6251,
+      "baseline": "Installers",
+      "accepted": true
+    },
+    {
+      "filename": "reader-package.deb",
+      "actual": "Installers",
+      "predicted": "Installers",
+      "score": 0.466,
+      "baseline": "Installers",
+      "accepted": false
+    },
+    {
+      "filename": "wedding-footage.mp4",
+      "actual": "Video",
+      "predicted": "Video",
+      "score": 0.3717,
+      "baseline": "Video",
+      "accepted": false
+    },
+    {
+      "filename": "training-film.mov",
+      "actual": "Video",
+      "predicted": "Video",
+      "score": 0.3295,
+      "baseline": "Video",
+      "accepted": false
+    },
+    {
+      "filename": "cooking-clip.webm",
+      "actual": "Video",
+      "predicted": "Video",
+      "score": 0.3238,
+      "baseline": "Video",
+      "accepted": false
+    },
+    {
+      "filename": "outdoor-video.avi",
+      "actual": "Video",
+      "predicted": "Video",
+      "score": 0.5018,
+      "baseline": "Video",
+      "accepted": false
+    },
+    {
+      "filename": "violin-track.mp3",
+      "actual": "Audio",
+      "predicted": "Audio",
+      "score": 0.4896,
+      "baseline": "Audio",
+      "accepted": false
+    },
+    {
+      "filename": "conference-audio.wav",
+      "actual": "Audio",
+      "predicted": "Audio",
+      "score": 0.6157,
+      "baseline": "Audio",
+      "accepted": true
+    },
+    {
+      "filename": "narration-voice.m4a",
+      "actual": "Audio",
+      "predicted": "Audio",
+      "score": 0.392,
+      "baseline": "Audio",
+      "accepted": false
+    },
+    {
+      "filename": "rain-sound.ogg",
+      "actual": "Audio",
+      "predicted": "Audio",
+      "score": 0.2415,
+      "baseline": "Audio",
+      "accepted": false
+    },
+    {
+      "filename": "main.go",
+      "actual": "Other",
+      "predicted": "Images",
+      "score": 0.159,
+      "baseline": "Other",
+      "accepted": false
+    },
+    {
+      "filename": "settings.toml",
+      "actual": "Other",
+      "predicted": "Other",
+      "score": 0.3838,
+      "baseline": "Other",
+      "accepted": false
+    },
+    {
+      "filename": "landing.htm",
+      "actual": "Other",
+      "predicted": "Other",
+      "score": 0.1808,
+      "baseline": "Other",
+      "accepted": false
+    },
+    {
+      "filename": "metadata.xml",
+      "actual": "Other",
+      "predicted": "Other",
+      "score": 0.2583,
+      "baseline": "Other",
+      "accepted": false
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "note": "EXPLORATORY only: synthetic text; index-disjoint but same source and templates. Not a generative model or production-ready.",
+  "source": "https://huggingface.co/datasets/sinabis-group/sinabis-1m-synthetic-pdf",
+  "dataset_sha256": "29e5dfcafe668ea54cac43267f34693cde36092eb0234bb98d2eff564b7bcbb8",
+  "theme_mapping": {
+    "invoice": "Finance",
+    "receipt": "Finance",
+    "bank_statement": "Finance",
+    "workshop_invoice": "Finance",
+    "hotel_invoice": "Finance",
+    "utility_bill": "Finance",
+    "credit_note": "Finance",
+    "expense_report": "Finance",
+    "certificate": "Documents",
+    "maintenance_report": "Documents",
+    "insurance_policy": "Documents",
+    "timesheet": "Documents"
+  },
+  "train_count": 942,
+  "test_count": 448,
+  "train_labels": {
+    "Finance": 820,
+    "Documents": 122
+  },
+  "test_labels": {
+    "Finance": 387,
+    "Documents": 61
+  },
+  "accuracy": 0.9933035714285714,
+  "majority_class_baseline": 0.8638392857142857,
+  "classification_report": {
+    "Documents": {
+      "precision": 1.0,
+      "recall": 0.9508196721311475,
+      "f1-score": 0.9747899159663865,
+      "support": 61.0
+    },
+    "Finance": {
+      "precision": 0.9923076923076923,
+      "recall": 1.0,
+      "f1-score": 0.9961389961389961,
+      "support": 387.0
+    },
+    "accuracy": 0.9933035714285714,
+    "macro avg": {
+      "precision": 0.9961538461538462,
+      "recall": 0.9754098360655737,
+      "f1-score": 0.9854644560526913,
+      "support": 448.0
+    },
+    "weighted avg": {
+      "precision": 0.9933550824175824,
+      "recall": 0.9933035714285714,
+      "f1-score": 0.9932320901333507,
+      "support": 448.0
+    }
+  },
+  "confusion_labels": [
+    "Documents",
+    "Finance"
+  ],
+  "confusion_matrix": [
+    [
+      58,
+      3
+    ],
+    [
+      0,
+      387
+    ]
+  ],
+  "uncalibrated_threshold": 0.8,
+  "accepted_count": 436,
+  "accepted_correct": 436,
+  "text_limit_characters": 2500,
+  "vocabulary_size": 20000,
+  "exact_test_text_in_training": 0,
+  "by_theme": {
+    "bank_statement": {
+      "count": 23,
+      "correct": 23
+    },
+    "certificate": {
+      "count": 19,
+      "correct": 19
+    },
+    "credit_note": {
+      "count": 17,
+      "correct": 17
+    },
+    "expense_report": {
+      "count": 8,
+      "correct": 8
+    },
+    "hotel_invoice": {
+      "count": 26,
+      "correct": 26
+    },
+    "insurance_policy": {
+      "count": 14,
+      "correct": 14
+    },
+    "invoice": {
+      "count": 182,
+      "correct": 182
+    },
+    "maintenance_report": {
+      "count": 16,
+      "correct": 14
+    },
+    "receipt": {
+      "count": 71,
+      "correct": 71
+    },
+    "timesheet": {
+      "count": 12,
+      "correct": 11
+    },
+    "utility_bill": {
+      "count": 36,
+      "correct": 36
+    },
+    "workshop_invoice": {
+      "count": 24,
+      "correct": 24
+    }
+  },
+  "versions": {
+    "python": "3.13.18",
+    "sklearn": "1.6.1",
+    "numpy": "2.3.5"
+  }
+}

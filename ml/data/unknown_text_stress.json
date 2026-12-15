@@ -1,0 +1,30 @@
+{
+  "provenance": "Hand-authored fictional examples for open-set stress testing; not from users and not used for training.",
+  "warning": "All examples are treated as outside the two trained document themes for this stress test. Some could reasonably be filed differently by users. This is not representative data.",
+  "examples": [
+    {"id":"empty","text":""},
+    {"id":"whitespace","text":"  \n \t "},
+    {"id":"source_code","text":"def sort_files(paths):\n    return sorted(paths)\n"},
+    {"id":"random","text":"xq 3719 fj ds 482 aab7"},
+    {"id":"recipe","text":"Lemon rice recipe. Cook rice and stir in lemon juice, mustard seeds, curry leaves and peanuts."},
+    {"id":"study_notes","text":"Biology study notes: photosynthesis converts light, water and carbon dioxide into chemical energy."},
+    {"id":"meeting_notes","text":"Team meeting agenda: discuss milestones, assign owners, review next week's launch plan."},
+    {"id":"travel_ticket","text":"BOARDING PASS: Pune to Delhi. Gate 2. Departure 11:30. Seat 14A."},
+    {"id":"hotel_itinerary","text":"Trip itinerary: two nights in Jaipur, a museum visit, and an early train home."},
+    {"id":"weather","text":"Today's weather forecast calls for rain in the afternoon and a cool evening."},
+    {"id":"shopping_list","text":"Shopping list: milk, rice, bananas, tea, soap and batteries."},
+    {"id":"movie_subtitles","text":"00:02:17,000 --> 00:02:19,000\nLook at the stars tonight."},
+    {"id":"log","text":"2026-12-01 10:24:08 INFO server started\n2026-12-01 10:24:10 WARN cache miss"},
+    {"id":"invoice_word_not_invoice","text":"A novel chapter: The word invoice was written on the old door. Mira laughed and walked away."},
+    {"id":"finance_topic_essay","text":"Economics class notes about how interest rates can influence spending, inflation and employment."},
+    {"id":"hindi_story","text":"आज सुबह रीमा ने बगीचे में पौधों को पानी दिया और स्कूल के लिए निकल गई।"},
+    {"id":"marathi_notes","text":"उद्याच्या सहलीसाठी पाणी, जेवण आणि छत्री सोबत घ्यावी."},
+    {"id":"french_recipe","text":"Recette de gâteau: mélanger les œufs, la farine et le beurre puis cuire au four."},
+    {"id":"japanese_notes","text":"明日の予定は図書館に行って本を読むことです。"},
+    {"id":"metadata_json","text":"{\"type\":\"photo\",\"width\":1024,\"height\":768}"},
+    {"id":"email_newsletter","text":"This week's community newsletter: the library is hosting a free weekend craft workshop."},
+    {"id":"packing_checklist","text":"Holiday packing checklist: clothes, charger, passport, toiletries, hiking shoes."},
+    {"id":"presentation","text":"Presentation overview: climate trends, project timeline, charts, conclusions, next steps."},
+    {"id":"novel","text":"The red train crossed the bridge as dawn broke over the quiet town."}
+  ]
+}

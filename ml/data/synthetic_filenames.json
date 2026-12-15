@@ -1,0 +1,27 @@
+{
+  "description": "Handwritten, fictional filenames only. Proof-of-concept; not representative of real user files.",
+  "train": {
+    "Finance": ["invoice-1042.pdf", "march_receipt.pdf", "bank-statement-2025.pdf", "client-billing.txt", "tax-return-2024.pdf", "payment-summary.csv", "rent-bill.txt", "supplier-invoice.pdf", "purchase-receipt.pdf", "expense_report.csv", "payroll_summary.txt", "credit-statement.pdf", "utility-bill-jan.pdf"],
+    "Travel": ["flight-ticket.pdf", "hotel-booking.pdf", "trip-itinerary.txt", "boarding-pass.pdf", "train-reservation.pdf", "airline-confirmation.pdf", "vacation-plan.txt", "travel-voucher.pdf", "flight-details.txt", "hotel-receipt.pdf", "passport-travel.pdf", "booking-itinerary.txt", "rail-ticket.pdf"],
+    "Documents": ["meeting-notes.txt", "project-brief.pdf", "product-requirements.docx", "resume.docx", "research-paper.pdf", "team-agenda.txt", "business-proposal.pdf", "contract-agreement.docx", "reading-list.md", "study-notes.txt", "presentation-summary.pdf", "monthly-report.docx", "draft-essay.txt"],
+    "Screenshots": ["Screenshot 2026-02-20.png", "screenshot-chat.png", "screen shot dashboard.jpg", "Screenshot payment.png", "screenshot-browser.png", "screen shot desktop.png", "Screenshot game.png", "screen shot window.png", "screenshot-error.png", "Screenshot settings.png", "screenshot-map.jpg", "screen shot video.png", "Screenshot folder.png"],
+    "Images": ["holiday-photo.jpg", "family-picture.jpeg", "portrait-2025.png", "logo-design.svg", "flower-photo.jpg", "mountain-landscape.jpeg", "profile-picture.png", "illustration-final.png", "product-image.jpg", "wedding-photo.jpeg", "cover-art.png", "garden-picture.jpg", "poster-image.png"],
+    "Archives": ["backup-files.zip", "photos-archive.zip", "project-source.tar.gz", "documents-pack.7z", "archive-2025.rar", "database-export.zip", "website-backup.tar", "design-assets.zip", "old-records.7z", "compressed-folder.zip", "logs-bundle.tar.gz", "data-package.zip", "media-collection.rar"],
+    "Installers": ["browser-setup.exe", "editor-install.msi", "photo-app.dmg", "music-player.deb", "setup-wizard.exe", "printer-driver.msi", "office-app.dmg", "linux-package.deb", "program-installer.exe", "update-setup.msi", "drawing-app.dmg", "viewer-package.rpm", "app-setup.exe"],
+    "Video": ["holiday-video.mp4", "team-recording.mov", "tutorial-demo.webm", "birthday-movie.mkv", "product-demo.mp4", "lecture-recording.mov", "screen-recording.mp4", "family-video.avi", "presentation-clip.webm", "concert-movie.mkv", "workshop-video.mp4", "interview-footage.mov", "trip-film.mp4"],
+    "Audio": ["voice-note.m4a", "music-track.mp3", "podcast-episode.ogg", "meeting-audio.wav", "song-recording.flac", "lecture-audio.mp3", "guitar-demo.wav", "interview-voice.m4a", "sound-effect.ogg", "ambient-track.mp3", "practice-audio.wav", "piano-music.flac", "speech-recording.m4a"],
+    "Other": ["settings.ini", "server.conf", "notes.dat", "template.xsd", "web-page.html", "stylesheet.css", "script.py", "application.json", "font-file.ttf", "database.sqlite", "config.yaml", "design.sketch", "program-source.rs"]
+  },
+  "test": {
+    "Finance": ["vendor-receipt.pdf", "annual-tax.pdf", "electricity-invoice.txt", "quarterly-expenses.csv"],
+    "Travel": ["boarding-card.pdf", "resort-reservation.pdf", "weekend-itinerary.md", "airfare-ticket.txt"],
+    "Documents": ["staff-handbook.pdf", "lecture-syllabus.docx", "garden-journal.md", "policy-guide.txt"],
+    "Screenshots": ["Screenshot 2026-07-01.png", "screen shot login.png", "screenshot-message.jpg", "Screen shot menu.jpeg"],
+    "Images": ["river-landscape.jpg", "cafe-portrait.jpeg", "company-emblem.png", "kitchen-photo.jpg"],
+    "Archives": ["school-backup.zip", "old-project.tar.gz", "receipt-bundle.7z", "summer-archive.rar"],
+    "Installers": ["graphics-installer.exe", "scanner-driver.msi", "planner-app.dmg", "reader-package.deb"],
+    "Video": ["wedding-footage.mp4", "training-film.mov", "cooking-clip.webm", "outdoor-video.avi"],
+    "Audio": ["violin-track.mp3", "conference-audio.wav", "narration-voice.m4a", "rain-sound.ogg"],
+    "Other": ["main.go", "settings.toml", "landing.htm", "metadata.xml"]
+  }
+}

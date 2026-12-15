@@ -171,7 +171,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          notes='DropSort desktop preview: choose a folder, review suggestions, organize selected files, and undo batches. This preview is unsigned and macOS is not notarized; operating systems may display security prompts. Some planned capabilities are not yet available.'
+          notes='DropSort desktop preview: select a folder, then explicitly click Organize; you can optionally review or change suggestions and undo supported batches. PDF and image text extraction requires separately installed Poppler and Tesseract tools, which are not bundled. Sorting uses local rules, not a no-setup cloud AI service; unsupported files can be skipped and unread files may receive filename-based suggestions. Use copies when evaluating. Installers are unsigned and macOS is not notarized, so operating systems may display security prompts. Some planned capabilities are not yet available.'
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release create "$RELEASE_TAG" --verify-tag --draft --title "DropSort $RELEASE_TAG" --notes "$notes"
           else

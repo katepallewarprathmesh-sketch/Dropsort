@@ -13,8 +13,8 @@ The website includes recordings of the shared DropSort interface connected to th
 
 ## What works
 
-- Choose a folder to preview files automatically, including files up to eight subfolder levels deep. Review names and original paths before organizing; selected files move into `Sorted` under the chosen folder. Scans are bounded and skip hidden, protected project, system and output folders and links; the interface reports skips and limits. Undo supported batches.
-- **Folder rules:** match name text, extension, or both; send matching suggestions to a selected category. Rules are stored per folder and evaluated in the order shown; use the arrows to change priority. Suggestions always require review; creating a rule does not move files or change existing suggestions. Dismiss and preview again to apply changed rules to pending files.
+- Choose a folder to scan automatically, including files up to eight subfolder levels deep. Click **Organize** once to move selected files into `Sorted` under the chosen folder; opening a folder never moves files. Names and original paths can be reviewed or changed first, but review is optional. Scans are bounded and skip hidden, protected project, system and output folders, links and unsupported types; the interface reports skips and limits. Undo supported batches.
+- **Folder rules:** match name text, extension, or both; send matching suggestions to a selected category. Rules are stored per folder and evaluated in the order shown; use the arrows to change priority. Creating a rule does not move files or change existing suggestions. Dismiss and scan again to apply changed rules to pending files.
 - **Folder watching:** opt in to watch one selected folder while the app is open. Settled new or changed files are queued for review, not moved automatically. Watching is nonrecursive and stops on restart.
 - **Duplicate finder:** identify exact matches by size and BLAKE3 hash, without moving or deleting them; currently scans up to 200 files.
 - **Document text:** read supported plain text, PDFs and images, with size and execution limits. During folder scanning, a narrow local rule can use extracted PDF or image text to identify and rename invoices with explicit vendor and date or invoice-number fields. This is not generative AI and does not understand every invoice. PDF/OCR support requires separately installed Poppler and Tesseract commands; they are not bundled. PDF extraction covers up to 10 pages, using English OCR for pages without a text layer; text and images on the same page may not both be read. The PDF page limit is reported as truncation; overly large extraction output may instead be rejected. Scanning reports when it cannot read some PDF or image text, but falls back to filename/file-type suggestions.
@@ -29,7 +29,7 @@ Choose a folder, open **Rules**, and create a name, a name-contains condition an
 
 ### AI availability
 
-The desktop interface currently uses local rules and keyword search. No-setup cloud AI is not available yet; no API key is requested from users. Do not treat rule-based suggestions as generative AI.
+The desktop interface currently uses local rules and keyword search. No-setup cloud AI is not available yet; no API key is requested from users. Do not treat rule-based suggestions as generative AI. Custom-model experiments and their limitations are documented in [the AI research report](ml/V3_RESEARCH_REPORT.md); the experimental model is not used by the app.
 
 ## File safety
 

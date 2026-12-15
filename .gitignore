@@ -6,3 +6,9 @@
 /web/public/downloads/
 
 /desktop/store/work/
+
+# Public synthetic Gretel samples can contain realistic-looking credentials.
+/ml/data/gretel_train_v3.json
+/ml/data/gretel_independent_v2.json
+__pycache__/
+*.pyc
