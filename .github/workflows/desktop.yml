@@ -60,7 +60,16 @@ jobs:
         if: runner.os == 'Linux'
         env:
           DROPSORT_REQUIRE_OCR: '1'
-        run: python3 tests/document_extraction.py target/debug/dropsort-engine
+        shell: bash
+        run: |
+          set +e
+          python3 -u tests/document_extraction.py target/debug/dropsort-engine 2>&1 | tee /tmp/dropsort-ocr-test.log
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" -ne 0 ]; then
+            python3 -c 'from pathlib import Path; text=Path("/tmp/dropsort-ocr-test.log").read_text(errors="replace")[-8000:]; text=text.replace("%","%25").replace("\r","%0D").replace("\n","%0A"); print("::error title=OCR integration test failed::"+text)'
+          fi
+          exit "$result"
       - name: Install desktop frontend dependencies
         run: npm ci
         working-directory: desktop
