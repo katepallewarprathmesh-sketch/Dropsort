@@ -7,9 +7,14 @@ import json, os, shutil, socket, subprocess, sys, tempfile, time
 from urllib.request import Request, urlopen
 from urllib.error import URLError
 
-for tool in ('pdftotext','pdftoppm','tesseract'):
-    if not shutil.which(tool):
-        print(f'SKIP: {tool} not installed');sys.exit(0)
+missing = [tool for tool in ('pdftotext', 'pdftoppm', 'tesseract') if not shutil.which(tool)]
+if missing:
+    message = 'OCR dependencies unavailable: ' + ', '.join(missing)
+    if os.environ.get('DROPSORT_REQUIRE_OCR') == '1':
+        print('FAIL: ' + message, file=sys.stderr)
+        sys.exit(1)
+    print('SKIP: ' + message)
+    sys.exit(0)
 binary=str(Path(sys.argv[1]).resolve())
 fixtures=Path(__file__).parent/'fixtures'
 with tempfile.TemporaryDirectory(prefix='dropsort-extract-') as temp:
